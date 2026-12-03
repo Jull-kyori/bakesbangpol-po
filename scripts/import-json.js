@@ -140,45 +140,55 @@ for (const [key, { raw, value }] of Object.entries(sources)) {
 }
 
 if (!process.argv.includes('--apply')) {
-  process.stdout.write('Dry-run saja. Data tidak ditulis. Tambahkan --apply untuk mengimpor ke PostgreSQL.\n');
+  process.stdout.write('Dry-run saja. Data tidak ditulis. Tambahkan --apply untuk mengimpor ke MySQL/MariaDB.\n');
   process.exit(0);
 }
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL wajib diatur untuk impor.');
 
 async function main() {
-  const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000 });
-  let client;
+  const { pool } = require('../lib/storage');
+  let connection;
   try {
-    client = await pool.connect();
-    await client.query('BEGIN');
-    await client.query('LOCK TABLE app_state IN SHARE ROW EXCLUSIVE MODE');
-    const existing = await client.query(
-      'SELECT key FROM app_state WHERE key = ANY($1::text[]) FOR UPDATE',
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+    const isForce = process.argv.includes('--force');
+    const [existing] = await connection.query(
+      'SELECT `key` FROM app_state WHERE `key` IN (?) FOR UPDATE',
       [Object.keys(sources)]
     );
-    if (existing.rowCount) {
-      throw new Error(`Database sudah berisi data (${existing.rows.map((row) => row.key).join(', ')}); impor dibatalkan agar tidak menimpa data.`);
+    const existingKeys = new Set(existing.map((row) => row.key));
+    const conflictingKeys = existing
+      .map((row) => row.key)
+      .filter((key) => key !== 'struktur');
+    if (!isForce && conflictingKeys.length) {
+      throw new Error(`Database sudah berisi data (${conflictingKeys.join(', ')}); impor dibatalkan agar tidak menimpa data.`);
     }
     for (const [key, source] of Object.entries(sources)) {
-      await client.query(
-        'INSERT INTO app_state (key, value) VALUES ($1, $2::jsonb)',
-        [key, JSON.stringify(source.value)]
-      );
+      if (existingKeys.has(key)) {
+        await connection.query(
+          'UPDATE app_state SET value = ?, updated_at = NOW() WHERE `key` = ?',
+          [JSON.stringify(source.value), key]
+        );
+      } else {
+        await connection.query(
+          'INSERT INTO app_state (`key`, value) VALUES (?, ?)',
+          [key, JSON.stringify(source.value)]
+        );
+      }
     }
-    await client.query('COMMIT');
-    process.stdout.write('Data berhasil diimpor ke PostgreSQL.\n');
+    await connection.commit();
+    process.stdout.write('Data berhasil diimpor ke MySQL/MariaDB.\n');
   } catch (error) {
-    if (client) {
+    if (connection) {
       try {
-        await client.query('ROLLBACK');
+        await connection.rollback();
       } catch (rollbackError) {
         console.error(`[JSON import] Gagal membatalkan transaksi: ${rollbackError.message}`);
       }
     }
     throw error;
   } finally {
-    if (client) client.release();
+    if (connection) connection.release();
     await pool.end();
   }
 }

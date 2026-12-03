@@ -423,14 +423,16 @@ function auditText(value) {
 async function recordAdminActivity(action, detail, outcome, actor = 'Admin') {
   await pool.query(
     `INSERT INTO admin_activity (actor, action, detail, outcome)
-     VALUES ($1, $2, $3, $4)`,
+     VALUES (?, ?, ?, ?)`,
     [actor, auditText(action).slice(0, 80), auditText(detail), outcome]
   );
   await pool.query(
     `DELETE FROM admin_activity
-     WHERE created_at < NOW() - INTERVAL '180 days'
+     WHERE created_at < NOW() - INTERVAL 180 DAY
         OR id NOT IN (
-          SELECT id FROM admin_activity ORDER BY id DESC LIMIT 10000
+          SELECT id FROM (
+            SELECT id FROM admin_activity ORDER BY id DESC LIMIT 10000
+          ) AS keep_rows
         )`
   );
 }
@@ -498,9 +500,39 @@ const TRACKED_PUBLIC_PAGES = new Set([
 const trafficBuckets = new Map();
 async function recordPageView(visitorId, pagePath) {
   await pool.query(
-    'INSERT INTO traffic_page_views (visitor_id, page_path) VALUES ($1, $2)',
+    'INSERT INTO traffic_page_views (visitor_id, page_path) VALUES (?, ?)',
     [visitorId, pagePath]
   );
+}
+function toSqlUtc(ms) {
+  return new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+}
+function wibTrafficBounds(days) {
+  const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const wibNow = new Date(Date.now() + WIB_OFFSET_MS);
+  const todayWibUtcMidnight = Date.UTC(
+    wibNow.getUTCFullYear(),
+    wibNow.getUTCMonth(),
+    wibNow.getUTCDate()
+  );
+  const monthStartWibUtcMidnight = Date.UTC(wibNow.getUTCFullYear(), wibNow.getUTCMonth(), 1);
+  const todayStartMs = todayWibUtcMidnight - WIB_OFFSET_MS;
+  const yesterdayStartMs = todayStartMs - DAY_MS;
+  const monthStartMs = monthStartWibUtcMidnight - WIB_OFFSET_MS;
+  const rangeStartMs = todayStartMs - (days - 1) * DAY_MS;
+  const calendarDates = Array.from({ length: days }, (_, index) =>
+    new Date(todayWibUtcMidnight - (days - 1 - index) * DAY_MS).toISOString().slice(0, 10)
+  );
+  return {
+    localDate: new Date(todayWibUtcMidnight).toISOString().slice(0, 10),
+    rangeStart: toSqlUtc(rangeStartMs),
+    todayStart: toSqlUtc(todayStartMs),
+    yesterdayStart: toSqlUtc(yesterdayStartMs),
+    monthStart: toSqlUtc(monthStartMs),
+    overviewFloor: toSqlUtc(Math.min(yesterdayStartMs, monthStartMs)),
+    calendarDates
+  };
 }
 function trafficDays(value) {
   const days = Number(value || 30);
@@ -581,113 +613,119 @@ app.get('/api/admin/aktivitas', requireAdmin, asyncRoute(async (req, res) => {
   if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 100) {
     throw httpError('Batas log harus berupa angka antara 1 dan 100.', 400);
   }
-  const result = await pool.query(
-    `SELECT id, actor, action, detail, outcome, created_at AS "createdAt"
+  const [rows] = await pool.query(
+    `SELECT id, actor, action, detail, outcome, created_at AS createdAt
      FROM admin_activity
      ORDER BY created_at DESC, id DESC
-     LIMIT $1`,
+     LIMIT ?`,
     [requestedLimit]
   );
-  res.json({ items: result.rows });
+  res.json({ items: rows });
 }));
 app.get('/api/admin/traffic', requireAdmin, asyncRoute(async (req, res) => {
   const days = trafficDays(req.query.days);
-  const [daily, totals, pages, overview] = await Promise.all([
+  const bounds = wibTrafficBounds(days);
+  const [[dailyRows], [totalRows], [pageRows], [overviewRows]] = await Promise.all([
     pool.query(
-      `WITH calendar AS (
-         SELECT generate_series(
-           (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - ($1::int - 1),
-           (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date,
-           INTERVAL '1 day'
-         )::date AS day
-       ), visits AS (
-         SELECT (created_at AT TIME ZONE 'Asia/Jakarta')::date AS day,
-                COUNT(*)::int AS views,
-                COUNT(DISTINCT visitor_id)::int AS visitors
-         FROM traffic_page_views
-         WHERE created_at >= (((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - ($1::int - 1))::timestamp AT TIME ZONE 'Asia/Jakarta')
-         GROUP BY 1
-       )
-       SELECT TO_CHAR(calendar.day, 'YYYY-MM-DD') AS date,
-              COALESCE(visits.views, 0)::int AS views,
-              COALESCE(visits.visitors, 0)::int AS visitors
-       FROM calendar LEFT JOIN visits USING (day)
-       ORDER BY calendar.day`,
-      [days]
+      `SELECT DATE_FORMAT(DATE_ADD(created_at, INTERVAL 7 HOUR), '%Y-%m-%d') AS date,
+              COUNT(*) AS views,
+              COUNT(DISTINCT visitor_id) AS visitors
+       FROM traffic_page_views
+       WHERE created_at >= ?
+       GROUP BY date
+       ORDER BY date`,
+      [bounds.rangeStart]
     ),
     pool.query(
-      `SELECT COUNT(*)::int AS views, COUNT(DISTINCT visitor_id)::int AS visitors
+      `SELECT COUNT(*) AS views, COUNT(DISTINCT visitor_id) AS visitors
        FROM traffic_page_views
-      WHERE created_at >= (((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - ($1::int - 1))::timestamp AT TIME ZONE 'Asia/Jakarta')`,
-      [days]
+       WHERE created_at >= ?`,
+      [bounds.rangeStart]
     ),
     pool.query(
-      `SELECT page_path AS path, COUNT(*)::int AS views,
-              COUNT(DISTINCT visitor_id)::int AS visitors
+      `SELECT page_path AS path, COUNT(*) AS views,
+              COUNT(DISTINCT visitor_id) AS visitors
        FROM traffic_page_views
-      WHERE created_at >= (((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - ($1::int - 1))::timestamp AT TIME ZONE 'Asia/Jakarta')
+       WHERE created_at >= ?
        GROUP BY page_path ORDER BY views DESC, path ASC LIMIT 5`,
-      [days]
+      [bounds.rangeStart]
     ),
     pool.query(
-      `WITH local_time AS (
-         SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date AS today
-       )
-       SELECT
-         TO_CHAR(local_time.today, 'YYYY-MM-DD') AS local_date,
-         COUNT(*) FILTER (
-           WHERE visits.created_at >= (local_time.today::timestamp AT TIME ZONE 'Asia/Jakarta')
-         )::int AS today_views,
-         COUNT(DISTINCT visits.visitor_id) FILTER (
-           WHERE visits.created_at >= (local_time.today::timestamp AT TIME ZONE 'Asia/Jakarta')
-         )::int AS today_visitors,
-         COUNT(DISTINCT visits.visitor_id) FILTER (
-           WHERE visits.created_at >= ((local_time.today - 1)::timestamp AT TIME ZONE 'Asia/Jakarta')
-             AND visits.created_at < (local_time.today::timestamp AT TIME ZONE 'Asia/Jakarta')
-         )::int AS yesterday_visitors,
-         COUNT(*) FILTER (
-           WHERE visits.created_at >= (
-             date_trunc('month', local_time.today::timestamp) AT TIME ZONE 'Asia/Jakarta'
-           )
-         )::int AS month_views
-       FROM local_time
-       LEFT JOIN traffic_page_views AS visits ON TRUE
-       GROUP BY local_time.today`
+      `SELECT
+         SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS today_views,
+         COUNT(DISTINCT CASE WHEN created_at >= ? THEN visitor_id END) AS today_visitors,
+         COUNT(DISTINCT CASE WHEN created_at >= ? AND created_at < ? THEN visitor_id END) AS yesterday_visitors,
+         SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS month_views
+       FROM traffic_page_views
+       WHERE created_at >= ?`,
+      [
+        bounds.todayStart,
+        bounds.todayStart,
+        bounds.yesterdayStart,
+        bounds.todayStart,
+        bounds.monthStart,
+        bounds.overviewFloor
+      ]
     )
   ]);
+  const dailyMap = new Map(dailyRows.map((row) => [row.date, row]));
+  const daily = bounds.calendarDates.map((date) => {
+    const entry = dailyMap.get(date);
+    return {
+      date,
+      views: Number(entry?.views || 0),
+      visitors: Number(entry?.visitors || 0)
+    };
+  });
+  const totalRow = totalRows[0] || {};
+  const overviewRow = overviewRows[0] || {};
   res.json({
     days,
-    daily: daily.rows,
-    totals: totals.rows[0],
-    topPages: pages.rows,
-    overview: overview.rows[0]
+    daily,
+    totals: {
+      views: Number(totalRow.views || 0),
+      visitors: Number(totalRow.visitors || 0)
+    },
+    topPages: pageRows.map((row) => ({
+      path: row.path,
+      views: Number(row.views || 0),
+      visitors: Number(row.visitors || 0)
+    })),
+    overview: {
+      local_date: bounds.localDate,
+      today_views: Number(overviewRow.today_views || 0),
+      today_visitors: Number(overviewRow.today_visitors || 0),
+      yesterday_visitors: Number(overviewRow.yesterday_visitors || 0),
+      month_views: Number(overviewRow.month_views || 0)
+    }
   });
 }));
 app.get('/api/admin/traffic/export', requireAdmin, asyncRoute(async (req, res) => {
   const days = trafficDays(req.query.days || 180);
-  const [traffic, activities] = await Promise.all([
+  const bounds = wibTrafficBounds(days);
+  const [[trafficRows], [activityRows]] = await Promise.all([
     pool.query(
-      `SELECT TO_CHAR((created_at AT TIME ZONE 'Asia/Jakarta')::date, 'YYYY-MM-DD') AS day,
-              page_path AS path, COUNT(*)::int AS views,
-              COUNT(DISTINCT visitor_id)::int AS visitors
+      `SELECT DATE_FORMAT(DATE_ADD(created_at, INTERVAL 7 HOUR), '%Y-%m-%d') AS day,
+              page_path AS path, COUNT(*) AS views,
+              COUNT(DISTINCT visitor_id) AS visitors
        FROM traffic_page_views
-      WHERE created_at >= (((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - ($1::int - 1))::timestamp AT TIME ZONE 'Asia/Jakarta')
-       GROUP BY 1, 2 ORDER BY day DESC, views DESC`,
-      [days]
+       WHERE created_at >= ?
+       GROUP BY day, page_path ORDER BY day DESC, views DESC`,
+      [bounds.rangeStart]
     ),
     pool.query(
-      `SELECT TO_CHAR(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS time,
+      `SELECT DATE_FORMAT(DATE_ADD(created_at, INTERVAL 7 HOUR), '%Y-%m-%d %H:%i:%s') AS time,
               actor, action, detail, outcome
        FROM admin_activity
-       WHERE created_at >= (((CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date - ($1::int - 1))::timestamp AT TIME ZONE 'Asia/Jakarta')
+       WHERE created_at >= ?
        ORDER BY created_at DESC, id DESC`,
-      [days]
+      [bounds.rangeStart]
     )
   ]);
   const rows = [
     ['Waktu', 'Jenis log', 'Aktivitas/halaman', 'Ringkasan', 'Hasil', 'Pengunjung unik', 'Tampilan halaman'],
-    ...traffic.rows.map((row) => [row.day, 'Trafik web', row.path, '', '', row.visitors, row.views]),
-    ...activities.rows.map((row) => [row.time, row.actor, row.action, row.detail, row.outcome, '', ''])
+    ...trafficRows.map((row) => [row.day, 'Trafik web', row.path, '', '', Number(row.visitors || 0), Number(row.views || 0)]),
+    ...activityRows.map((row) => [row.time, row.actor, row.action, row.detail, row.outcome, '', ''])
   ];
   const csv = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
   res.set({
@@ -1296,6 +1334,228 @@ app.delete('/api/admin/dokumentasi/:id', requireAdmin, asyncRoute(async (req, re
 }));
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Tidak ditemukan.' }));
+
+function getSiteUrl(req) {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.get('host') || `localhost:${PORT}`;
+  return `${proto}://${host}`;
+}
+
+function escapeHtml(unsafe) {
+  return String(unsafe || '').replace(/[&<>"']/g, (c) => {
+    switch (c) {
+      case '&': return '&amp;';
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '"': return '&quot;';
+      case "'": return '&#39;';
+    }
+  });
+}
+
+// --- SEO: Robots.txt ---
+app.get('/robots.txt', (req, res) => {
+  const siteUrl = getSiteUrl(req);
+  res.type('text/plain; charset=utf-8');
+  res.send(
+`User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /api/
+Disallow: /api
+
+Sitemap: ${siteUrl}/sitemap.xml
+`
+  );
+});
+
+// --- SEO: Dynamic XML Sitemap ---
+app.get('/sitemap.xml', asyncRoute(async (req, res) => {
+  const siteUrl = getSiteUrl(req);
+  const { berita } = await readState(['berita']);
+  const nowIso = new Date().toISOString().split('T')[0];
+
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+
+  xml += `  <url>\n    <loc>${siteUrl}/</loc>\n    <lastmod>${nowIso}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n`;
+  xml += `  <url>\n    <loc>${siteUrl}/berita.html</loc>\n    <lastmod>${nowIso}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n`;
+  xml += `  <url>\n    <loc>${siteUrl}/aspirasi.html</loc>\n    <lastmod>${nowIso}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n`;
+  xml += `  <url>\n    <loc>${siteUrl}/kebijakan.html</loc>\n    <lastmod>${nowIso}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.6</priority>\n  </url>\n`;
+
+  if (Array.isArray(berita)) {
+    for (const b of berita) {
+      if (!b || !b.id) continue;
+      const bDate = b.createdAt ? b.createdAt.split('T')[0] : (b.tanggal || nowIso);
+      xml += `  <url>\n    <loc>${siteUrl}/berita-detail.html?id=${encodeURIComponent(b.id)}</loc>\n    <lastmod>${bDate}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
+    }
+  }
+
+  xml += '</urlset>';
+
+  res.type('application/xml; charset=utf-8');
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.send(xml);
+}));
+
+// --- SEO: Server-Side Meta & Pre-rendering for News Articles ---
+app.get(['/berita-detail.html', '/berita-detail', '/berita/:id'], asyncRoute(async (req, res, next) => {
+  const id = req.query.id || req.params.id;
+  if (!id) {
+    return next();
+  }
+  const { berita } = await readState(['berita']);
+  const b = Array.isArray(berita) ? berita.find((item) => item.id === id) : null;
+  if (!b) {
+    res.status(404);
+    return res.sendFile(path.join(PUBLIC_DIR, '404.html'));
+  }
+
+  const siteUrl = getSiteUrl(req);
+  const articleUrl = `${siteUrl}/berita-detail.html?id=${encodeURIComponent(b.id)}`;
+  const title = `${escapeHtml(b.judul)} | Bakesbangpol Kabupaten Ponorogo`;
+  const cleanIsi = String(b.isi || '').replace(/\r?\n+/g, ' ').trim();
+  const rawDesc = cleanIsi.slice(0, 160) + (cleanIsi.length > 160 ? '...' : '');
+  const description = escapeHtml(rawDesc);
+  const imageUrl = b.gambar
+    ? (b.gambar.startsWith('http') ? b.gambar : `${siteUrl}${b.gambar}`)
+    : `${siteUrl}/assets/img/kantor.jpg`;
+  const publishedDate = b.createdAt || `${b.tanggal}T00:00:00.000Z`;
+
+  const schemaJson = JSON.stringify({
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "NewsArticle",
+        "@id": `${articleUrl}#article`,
+        "isPartOf": {
+          "@type": "WebPage",
+          "@id": articleUrl,
+          "name": b.judul,
+          "url": articleUrl
+        },
+        "headline": b.judul,
+        "description": rawDesc,
+        "image": [imageUrl],
+        "datePublished": publishedDate,
+        "dateModified": publishedDate,
+        "articleSection": b.kategori || "Pemerintahan",
+        "inLanguage": "id-ID",
+        "author": {
+          "@type": "Organization",
+          "name": "Bakesbangpol Kabupaten Ponorogo",
+          "url": siteUrl
+        },
+        "publisher": {
+          "@type": "GovernmentOrganization",
+          "name": "Badan Kesatuan Bangsa dan Politik Kabupaten Ponorogo",
+          "url": siteUrl,
+          "logo": {
+            "@type": "ImageObject",
+            "url": `${siteUrl}/assets/img/logo.png`
+          }
+        },
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": articleUrl
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${articleUrl}#breadcrumb`,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Beranda",
+            "item": `${siteUrl}/`
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Berita",
+            "item": `${siteUrl}/berita.html`
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": b.judul,
+            "item": articleUrl
+          }
+        ]
+      }
+    ]
+  });
+
+  const seoTags = `
+  <title>${title}</title>
+  <meta name="description" content="${description}" />
+  <meta name="keywords" content="${escapeHtml(b.kategori)}, bakesbangpol ponorogo, berita ponorogo, ${escapeHtml(b.judul)}" />
+  <meta name="author" content="Badan Kesatuan Bangsa dan Politik Kabupaten Ponorogo" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="${articleUrl}" />
+  <link rel="icon" type="image/png" href="/assets/img/logo.png" />
+  <link rel="apple-touch-icon" href="/assets/img/logo.png" />
+  <meta name="theme-color" content="#0284c7" />
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="article" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="BAKESBANGPOL Kabupaten Ponorogo" />
+  <meta property="og:title" content="${title}" />
+  <meta property="og:description" content="${description}" />
+  <meta property="og:url" content="${articleUrl}" />
+  <meta property="og:image" content="${imageUrl}" />
+  <meta property="article:published_time" content="${publishedDate}" />
+  <meta property="article:section" content="${escapeHtml(b.kategori || '')}" />
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${title}" />
+  <meta name="twitter:description" content="${description}" />
+  <meta name="twitter:image" content="${imageUrl}" />
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">${schemaJson}</script>
+`;
+
+  // Server-rendered initial content for search bots
+  const paragraf = escapeHtml(b.isi).split(/\r?\n{2,}/)
+    .map((p) => `<p class="mb-5">${p.replace(/\r?\n/g, '<br>')}</p>`).join('');
+  const prerenderedArticle = `
+    <article id="artikel" class="min-w-0 lg:col-span-2">
+      <header class="mx-auto max-w-4xl">
+        <p class="inline-flex rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary-dark">${escapeHtml(b.kategori)}</p>
+        <h1 class="mt-4 text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-4xl md:text-5xl">${escapeHtml(b.judul)}</h1>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-5">
+          <p class="flex items-center gap-2 text-sm text-slate-500"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><time datetime="${escapeHtml(b.tanggal)}">${escapeHtml(b.tanggal)}</time></p>
+          <div><button id="bagikan-berita" type="button" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-primary-dark ring-1 ring-ink/15 transition hover:bg-primary/15 hover:ring-primary/40"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.3"/></svg>Bagikan</button><span id="bagikan-status" class="ml-2 text-sm text-slate-500" role="status"></span></div>
+        </div>
+      </header>
+      ${b.gambar ? `<img src="${escapeHtml(b.gambar)}" alt="${escapeHtml(b.judul)}" class="mt-7 max-h-[34rem] w-full rounded-2xl bg-ink/5 object-cover shadow-sm">` : ''}
+      <div class="mx-auto mt-8 max-w-3xl text-base leading-8 text-slate-700 sm:text-lg sm:leading-9">${paragraf}</div>
+      ${(b.galeri && b.galeri.length) ? `
+        <section class="mx-auto mt-10 max-w-4xl">
+        <h2 class="text-xl font-bold text-ink">Galeri foto</h2>
+        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          ${b.galeri.map((src, i) => `<button type="button" data-src="${escapeHtml(src)}" class="overflow-hidden rounded-lg"><img src="${escapeHtml(src)}" alt="Foto ${i + 1} dari berita ${escapeHtml(b.judul)}" loading="lazy" class="h-36 w-full object-cover transition hover:scale-105"></button>`).join('')}
+        </div></section>` : ''}
+    </article>
+  `;
+
+  let html = fs.readFileSync(path.join(PUBLIC_DIR, 'berita-detail.html'), 'utf8');
+
+  // Replace <head> with complete article-specific SEO tags
+  html = html.replace(/<head>[\s\S]*?<\/head>/i, `<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n${seoTags}\n  <link rel="stylesheet" href="/css/output.css" />\n</head>`);
+
+  // Replace empty article container with prerendered content
+  html = html.replace(/<article id="artikel".*?<\/article>/s, prerenderedArticle.trim());
+
+  res.type('text/html; charset=utf-8');
+  res.send(html);
+}));
 app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
 app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html')));
 app.use((error, req, res, next) => {
@@ -1310,13 +1570,13 @@ app.use((error, req, res, next) => {
 async function start() {
   await verifyState();
   await Promise.all([
-    pool.query("DELETE FROM traffic_page_views WHERE created_at < NOW() - INTERVAL '180 days'"),
-    pool.query("DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL '180 days'")
+    pool.query('DELETE FROM traffic_page_views WHERE created_at < NOW() - INTERVAL 180 DAY'),
+    pool.query('DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL 180 DAY')
   ]);
   const trafficCleanupTimer = setInterval(() => {
     Promise.all([
-      pool.query("DELETE FROM traffic_page_views WHERE created_at < NOW() - INTERVAL '180 days'"),
-      pool.query("DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL '180 days'")
+      pool.query('DELETE FROM traffic_page_views WHERE created_at < NOW() - INTERVAL 180 DAY'),
+      pool.query('DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL 180 DAY')
     ])
       .catch((error) => console.error(`[Traffic] Gagal membersihkan data kedaluwarsa: ${error.message}`));
   }, 24 * 60 * 60 * 1000);
@@ -1327,7 +1587,7 @@ async function start() {
 start().catch((error) => {
   console.error(`[Startup] ${error.message}`);
   pool.end().catch((closeError) => {
-    console.error(`[PostgreSQL] Gagal menutup koneksi: ${closeError.message}`);
+    console.error(`[MySQL] Gagal menutup koneksi: ${closeError.message}`);
   }).finally(() => {
     process.exitCode = 1;
   });

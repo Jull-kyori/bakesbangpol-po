@@ -3,48 +3,74 @@ require('./load-env');
 
 const fs = require('fs');
 const path = require('path');
-const { Pool } = require('pg');
+const mysql = require('mysql2/promise');
+const { parseDatabaseConfig } = require('../lib/storage');
 
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL wajib diatur sebelum menjalankan migrasi.');
 
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000 });
+const config = parseDatabaseConfig(process.env.DATABASE_URL);
+if (!config.database) throw new Error('Nama database wajib ada di DATABASE_URL.');
 
 async function main() {
-  const client = await pool.connect();
+  const bootstrap = await mysql.createConnection({
+    host: config.host,
+    port: config.port,
+    user: config.user,
+    password: config.password,
+    connectTimeout: config.connectTimeout,
+    charset: config.charset
+  });
   try {
-    await client.query(`
+    await bootstrap.query(
+      `CREATE DATABASE IF NOT EXISTS \`${config.database.replace(/`/g, '``')}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`
+    );
+  } finally {
+    await bootstrap.end();
+  }
+
+  const connection = await mysql.createConnection({
+    ...config,
+    multipleStatements: true
+  });
+  try {
+    await connection.query("SET time_zone = '+00:00'");
+    await connection.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
-        version TEXT PRIMARY KEY,
-        applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
+        version VARCHAR(32) PRIMARY KEY,
+        applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
     const directory = path.join(__dirname, '..', 'migrations');
     const files = fs.readdirSync(directory).filter((file) => /^\d+_.+\.sql$/.test(file)).sort();
     for (const file of files) {
       const version = file.slice(0, file.indexOf('_'));
-      const existing = await client.query(
-        'SELECT 1 FROM schema_migrations WHERE version = $1',
+      const [existing] = await connection.query(
+        'SELECT 1 FROM schema_migrations WHERE version = ?',
         [version]
       );
-      if (existing.rowCount) continue;
+      if (existing.length) continue;
 
-      await client.query('BEGIN');
+      await connection.beginTransaction();
       try {
-        await client.query(fs.readFileSync(path.join(directory, file), 'utf8'));
-        await client.query('INSERT INTO schema_migrations (version) VALUES ($1)', [version]);
-        await client.query('COMMIT');
+        await connection.query(fs.readFileSync(path.join(directory, file), 'utf8'));
+        await connection.query('INSERT INTO schema_migrations (version) VALUES (?)', [version]);
+        await connection.commit();
         process.stdout.write(`Applied ${file}\n`);
       } catch (error) {
-        await client.query('ROLLBACK');
+        try {
+          await connection.rollback();
+        } catch {
+          // DDL di MariaDB melakukan implicit commit; abaikan error rollback.
+        }
         throw error;
       }
     }
   } finally {
-    client.release();
+    await connection.end();
   }
 }
 
 main().catch((error) => {
   console.error(`[Migrasi DB] ${error.message}`);
   process.exitCode = 1;
-}).finally(() => pool.end());
+});

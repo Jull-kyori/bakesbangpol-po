@@ -21,37 +21,65 @@
     </div>
     <button id="admin-sidebar-backdrop" type="button" tabindex="-1" aria-label="Tutup navigasi admin" class="admin-sidebar-backdrop fixed inset-0 z-40 hidden bg-ink/35 opacity-0 backdrop-blur-sm transition-opacity duration-300 lg:hidden"></button>
     <div id="admin-sidebar-panel" class="admin-sidebar-panel fixed inset-y-0 left-0 z-50 flex w-[min(19rem,84vw)] -translate-x-full flex-col overflow-y-auto border-r border-white/10 px-4 py-5 text-white shadow-2xl transition-transform duration-300 lg:static lg:h-full lg:w-auto lg:translate-x-0 lg:border-0 lg:px-4 lg:py-6 lg:shadow-none">
-      <div class="mb-6 flex items-start justify-between gap-3 lg:mb-0 lg:block lg:px-2">
+      <div class="mb-6 flex items-start justify-between gap-3 lg:mb-6 lg:block lg:px-2">
         <a href="/admin/" class="flex min-w-0 items-center gap-3" aria-label="Dashboard Bakesbangpol Ponorogo">
-        <img src="/assets/img/logo.png" alt="" class="h-10 w-10 shrink-0 rounded-full bg-white/95 p-1 shadow-lg" />
-        <div>
-          <p class="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-sky-200">Panel administrasi</p>
-          <h1 class="mt-1 font-display text-base font-bold leading-tight">Bakesbangpol<br class="hidden lg:block"> Ponorogo</h1>
-        </div>
+          <img src="/assets/img/logo.png" alt="" class="h-10 w-10 shrink-0 rounded-full bg-white/95 p-1 shadow-lg" />
+          <div>
+            <p class="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-sky-200">Panel administrasi</p>
+            <h1 class="mt-1 font-display text-base font-bold leading-tight">Bakesbangpol<br class="hidden lg:block"> Ponorogo</h1>
+          </div>
         </a>
         <button id="admin-sidebar-close" type="button" aria-label="Tutup navigasi admin" class="rounded-lg p-2 text-white/75 hover:bg-white/10 lg:hidden">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
         </button>
       </div>
       <nav id="admin-sidebar-nav" aria-label="Navigasi admin" class="flex flex-col gap-1 text-sm">
-        <a href="/admin/#berita-admin" aria-current="page" class="rounded-xl bg-white/10 px-3 py-2.5 font-semibold hover:bg-white/15 lg:px-4">Kelola berita</a>
-        <a href="/admin/#trafik" class="rounded-xl px-3 py-2.5 font-semibold text-white/75 hover:bg-white/10 hover:text-white lg:px-4">Analitik trafik</a>
-        <a href="/admin/#struktur-admin" class="rounded-xl px-3 py-2.5 font-semibold text-white/75 hover:bg-white/10 hover:text-white lg:px-4">Struktur organisasi</a>
-        <a href="/admin/#dokumentasi" class="rounded-xl px-3 py-2.5 font-semibold text-white/75 hover:bg-white/10 hover:text-white lg:px-4">Dokumentasi</a>
-        <a href="/admin/#pengaturan" class="rounded-xl px-3 py-2.5 font-semibold text-white/75 hover:bg-white/10 hover:text-white lg:px-4">Pengaturan</a>
-        <a href="/admin/#aktivitas" class="rounded-xl px-3 py-2.5 font-semibold text-white/75 hover:bg-white/10 hover:text-white lg:px-4">Log aktivitas</a>
-        <a href="/admin/#moderasi" class="rounded-xl px-3 py-2.5 font-semibold text-white/75 hover:bg-white/10 hover:text-white lg:px-4">Moderasi komentar</a>
+        <a href="/admin/#berita-admin" aria-current="page">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></svg>
+          <span>Kelola berita</span>
+        </a>
+        <a href="/admin/#trafik">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+          <span>Analitik trafik</span>
+        </a>
+        <a href="/admin/#struktur-admin">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Struktur organisasi</span>
+        </a>
+        <a href="/admin/#dokumentasi">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          <span>Dokumentasi</span>
+        </a>
+        <a href="/admin/#pengaturan">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Pengaturan</span>
+        </a>
+        <a href="/admin/#aktivitas">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Log aktivitas</span>
+        </a>
+        <a href="/admin/#moderasi">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Moderasi komentar</span>
+        </a>
       </nav>
       <div class="mt-auto flex flex-col gap-2 pt-6">
-        <a href="/" target="_blank" rel="noopener noreferrer" class="rounded-xl px-3 py-2 text-xs font-semibold text-white/75 hover:bg-white/10 hover:text-white lg:px-4 lg:py-2.5 lg:text-sm">Lihat website ↗</a>
-        <button id="logout" type="button" class="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-ink hover:bg-sky-200">Keluar</button>
+        <a href="/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-semibold text-white/80 transition hover:bg-white/10 hover:text-white">
+          <span>Lihat website</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <button id="logout" type="button" class="flex items-center justify-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/20 px-3.5 py-2.5 text-xs font-bold text-rose-200 transition hover:bg-rose-600 hover:text-white">
+          <span>Keluar dari Sesi</span>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
   <div id="toast" class="fixed right-4 top-4 z-50 hidden max-w-sm rounded-lg px-4 py-3 text-sm font-semibold shadow-lg" role="status" data-motion="enter"></div>
 
-  <main id="berita-admin" data-admin-view="berita-admin" tabindex="-1" class="mx-auto grid max-w-7xl gap-5 px-4 pb-8 pt-20 sm:gap-6 sm:px-6 sm:pb-10 sm:pt-24 lg:mx-0 lg:ml-64 lg:max-w-none lg:gap-8 lg:px-8 lg:py-8 xl:grid-cols-5">
+  <!-- 1. KELOLA BERITA -->
+  <main id="berita-admin" data-admin-view="berita-admin" tabindex="-1" class="mx-auto grid max-w-7xl gap-5 px-4 pb-10 pt-20 sm:gap-6 sm:px-6 sm:pb-12 sm:pt-24 lg:mx-0 lg:ml-64 lg:gap-8 lg:px-8 lg:py-8 xl:grid-cols-5">
     <div class="admin-welcome xl:col-span-5" data-motion="enter">
       <div class="relative z-10">
         <p class="text-xs font-bold uppercase tracking-[0.18em] text-primary-dark">Ruang kerja admin</p>
@@ -63,380 +91,540 @@
       </a>
     </div>
 
-    <!-- Form -->
+    <!-- Form Berita -->
     <section class="xl:col-span-2" data-reveal>
-      <form id="form" class="admin-card rounded-2xl bg-white p-6 shadow-sm ring-1 ring-ink/10">
-        <h2 id="form-title" class="text-xl font-bold text-ink">Tulis berita baru</h2>
+      <form id="form" class="admin-card rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
+        <div class="mb-5 border-b border-ink/10 pb-4">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-primary-dark">Publikasi</p>
+          <h2 id="form-title" class="mt-1 font-display text-xl font-bold text-ink">Tulis berita baru</h2>
+        </div>
 
-        <div class="mt-5 space-y-4">
+        <div class="space-y-4">
           <div>
-            <label for="judul" class="text-sm font-semibold text-ink">Judul</label>
-            <input id="judul" name="judul" required maxlength="200" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+            <label for="judul" class="text-sm font-semibold text-ink">Judul berita</label>
+            <input id="judul" name="judul" required maxlength="200" placeholder="Masukkan judul berita yang menarik" class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
           </div>
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label for="kategori" class="text-sm font-semibold text-ink">Kategori</label>
-              <select id="kategori" name="kategori" required class="mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2"></select>
+              <select id="kategori" name="kategori" required class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary"></select>
             </div>
             <div>
               <label for="tanggal" class="text-sm font-semibold text-ink">Tanggal</label>
-              <input id="tanggal" name="tanggal" type="date" required class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+              <input id="tanggal" name="tanggal" type="date" required class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
           </div>
           <div>
-            <label for="gambar" class="text-sm font-semibold text-ink">Gambar cover (JPG, PNG, WebP, maks. 3 MB)</label>
-            <input id="gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 w-full text-sm" />
-            <div id="gambar-lama" class="mt-2 hidden">
-              <img id="gambar-preview" alt="" class="h-28 rounded-lg object-cover" />
-              <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="hapus_gambar" /> Hapus gambar ini</label>
+            <label for="gambar" class="text-sm font-semibold text-ink">Gambar cover</label>
+            <div class="admin-upload-zone relative mt-1.5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-slate-50/60 p-4 transition hover:border-primary hover:bg-sky-50/30">
+              <svg class="h-8 w-8 text-primary-dark/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <p class="mt-2 text-xs font-semibold text-ink">Pilih berkas cover utama</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">JPG, PNG, atau WebP &middot; maks. 3 MB</p>
+              <input id="gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp" class="admin-input mt-2 block w-full rounded-lg border border-ink/15 bg-white p-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-primary-dark hover:file:bg-primary/30" />
+            </div>
+            <div id="gambar-lama" class="mt-3 hidden rounded-xl bg-cream p-3 ring-1 ring-ink/10">
+              <div class="flex items-center gap-3">
+                <img id="gambar-preview" alt="Cover berita saat ini" class="h-20 w-28 rounded-lg object-cover ring-1 ring-ink/10" />
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Gambar cover tersimpan</p>
+                  <label class="mt-1.5 inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-red-700 hover:text-red-800">
+                    <input type="checkbox" name="hapus_gambar" class="h-4 w-4 rounded border-ink/20 text-red-600 focus:ring-red-500" />
+                    Hapus gambar ini
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
           <div>
-            <label for="galeri" class="text-sm font-semibold text-ink">Foto tambahan untuk galeri (maks. 10, opsional)</label>
-            <input id="galeri" name="galeri" type="file" multiple accept="image/jpeg,image/png,image/webp" class="mt-1 w-full text-sm" />
-            <p class="mt-1 text-sm text-slate-500">Bisa pilih banyak foto sekaligus. Foto ini tampil di halaman berita, di bawah isi.</p>
-            <div id="galeri-lama" class="mt-3 hidden">
-              <p class="text-sm font-semibold text-ink">Foto galeri saat ini</p>
-              <div id="galeri-lama-isi" class="mt-2 grid grid-cols-3 gap-2"></div>
+            <label for="galeri" class="text-sm font-semibold text-ink">Foto galeri tambahan (opsional)</label>
+            <div class="admin-upload-zone relative mt-1.5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-slate-50/60 p-4 transition hover:border-primary hover:bg-sky-50/30">
+              <svg class="h-8 w-8 text-primary-dark/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V7.5L14.5 2H6a2 2 0 0 0-2 2v4"/><polyline points="14 2 14 8 20 8"/><path d="m2 15 2-2a2.4 2.4 0 0 1 3.4 0L10 15"/><circle cx="8" cy="11" r="1"/></svg>
+              <p class="mt-2 text-xs font-semibold text-ink">Unggah multi-foto untuk galeri berita</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">Maksimal 10 foto &middot; JPG, PNG, WebP</p>
+              <input id="galeri" name="galeri" type="file" multiple accept="image/jpeg,image/png,image/webp" class="admin-input mt-2 block w-full rounded-lg border border-ink/15 bg-white p-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-primary-dark hover:file:bg-primary/30" />
+            </div>
+            <p class="mt-1.5 text-xs text-slate-500">Foto akan tampil di bawah konten berita dalam bentuk carousel/grid galeri.</p>
+            <div id="galeri-lama" class="mt-3 hidden rounded-xl bg-cream p-3 ring-1 ring-ink/10">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Foto galeri saat ini</p>
+              <div id="galeri-lama-isi" class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3"></div>
             </div>
           </div>
           <div>
             <label for="isi" class="text-sm font-semibold text-ink">Isi berita</label>
-            <textarea id="isi" name="isi" rows="10" required class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2"></textarea>
-            <p class="mt-1 text-sm text-slate-500">Pisahkan paragraf dengan satu baris kosong.</p>
+            <textarea id="isi" name="isi" rows="9" required placeholder="Tuliskan isi berita lengkap di sini..." class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+            <p class="mt-1 text-xs text-slate-500">Tips: Pisahkan antar paragraf dengan menekan Enter dua kali (satu baris kosong).</p>
           </div>
         </div>
 
-        <div class="mt-6 flex gap-3">
-          <button id="submit" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-ink hover:bg-accent hover:text-white">Terbitkan</button>
-          <button id="cancel" type="button" class="hidden rounded-lg px-5 py-2.5 font-semibold text-slate-600 ring-1 ring-ink/20 hover:bg-cream">Batal</button>
+        <div class="mt-6 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-4">
+          <button id="submit" class="rounded-xl bg-primary px-5 py-2.5 font-bold text-ink shadow-sm transition hover:bg-sky-200">Terbitkan</button>
+          <button id="cancel" type="button" class="hidden rounded-xl px-5 py-2.5 font-semibold text-slate-600 ring-1 ring-ink/15 transition hover:bg-cream">Batal</button>
         </div>
       </form>
     </section>
 
-    <!-- Daftar -->
+    <!-- Daftar Berita -->
     <section class="xl:col-span-3" data-reveal>
-      <h2 class="text-xl font-bold text-ink sm:text-2xl">Berita yang sudah terbit <span id="total" class="text-base font-normal text-slate-500"></span></h2>
-      <ul id="list" class="mt-5 space-y-3"></ul>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-xl font-bold text-ink sm:text-2xl">Berita yang sudah terbit</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Total publikasi aktif di sistem: <span id="total" class="font-bold text-primary-dark"></span></p>
+        </div>
+      </div>
+      <ul id="list" class="space-y-3"></ul>
       <div id="pager" class="mt-6 flex flex-wrap gap-2"></div>
     </section>
   </main>
 
-  <section id="trafik" data-admin-view="trafik" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:mx-0 lg:ml-64 lg:max-w-none lg:px-8" data-reveal>
-    <div class="traffic-dashboard">
-      <header class="traffic-dashboard-header">
+  <!-- 2. ANALITIK TRAFIK -->
+  <section id="trafik" data-admin-view="trafik" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-12 pt-20 sm:px-6 sm:pb-16 sm:pt-24 lg:mx-0 lg:ml-64 lg:px-8 lg:py-8" data-reveal>
+    <div class="traffic-dashboard space-y-6">
+      <header class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200/80 pb-6">
         <div>
-          <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary-dark">Pemantauan situs</p>
-          <h2 class="mt-1 text-2xl font-bold text-ink sm:text-3xl">Dashboard &amp; riwayat kunjungan</h2>
-          <p id="traffic-period-label" class="mt-1 text-sm text-slate-600">Ringkasan kunjungan website Bakesbangpol Ponorogo.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Rentang waktu analitik trafik">
-            <button type="button" data-traffic-days="7" aria-pressed="true" class="rounded-lg bg-white px-3 py-2 text-xs font-semibold text-primary-dark shadow-sm">7 hari</button>
-            <button type="button" data-traffic-days="30" aria-pressed="false" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white">30 hari</button>
-            <button type="button" data-traffic-days="90" aria-pressed="false" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white">90 hari</button>
-            <button type="button" data-traffic-days="180" aria-pressed="false" class="rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white">180 hari</button>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center rounded-md bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-sky-800">Pemantauan Situs</span>
           </div>
-          <button id="refresh-traffic" type="button" class="rounded-xl px-3 py-2.5 text-xs font-bold text-primary-dark ring-1 ring-ink/15 hover:bg-slate-50">Muat ulang</button>
-          <a href="/api/admin/traffic/export?days=180" class="rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-white hover:bg-primary-dark">Unduh CSV</a>
+          <h2 class="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Dashboard &amp; Riwayat Kunjungan</h2>
+          <p id="traffic-period-label" class="mt-1 text-sm text-slate-500">Ringkasan kunjungan website Bakesbangpol Ponorogo.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="inline-flex h-10 items-center rounded-xl bg-slate-100 p-1 ring-1 ring-slate-200/80 shadow-xs" role="group" aria-label="Rentang waktu analitik trafik">
+            <button type="button" data-traffic-days="7" aria-pressed="true" class="inline-flex h-8 items-center rounded-lg bg-white px-3 text-xs font-bold text-sky-700 shadow-xs">7 hari</button>
+            <button type="button" data-traffic-days="30" aria-pressed="false" class="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-slate-600 hover:bg-white hover:text-slate-900">30 hari</button>
+            <button type="button" data-traffic-days="90" aria-pressed="false" class="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-slate-600 hover:bg-white hover:text-slate-900">90 hari</button>
+            <button type="button" data-traffic-days="180" aria-pressed="false" class="inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-slate-600 hover:bg-white hover:text-slate-900">180 hari</button>
+          </div>
+          <button id="refresh-traffic" type="button" class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-bold text-slate-700 shadow-xs transition hover:bg-slate-50 hover:border-slate-300 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+            <svg class="h-4 w-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            Muat ulang
+          </button>
+          <a href="/api/admin/traffic/export?days=180" class="inline-flex h-10 items-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-bold text-white shadow-xs transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900">
+            <svg class="h-4 w-4 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Unduh CSV
+          </a>
         </div>
       </header>
       <p id="traffic-status" class="sr-only" role="status" aria-live="polite"></p>
 
-      <div class="traffic-summary-grid">
-        <article class="traffic-summary-card traffic-summary-card--today">
-          <span class="traffic-summary-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
-          </span>
-          <div class="min-w-0">
-            <p class="traffic-summary-label">Pengunjung hari ini</p>
-            <p id="traffic-visitors-today" class="traffic-summary-value">—</p>
-            <p id="traffic-today-change" class="traffic-summary-note">Pengunjung unik hari ini</p>
+      <div class="traffic-summary-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <!-- 1. Pengunjung Hari Ini -->
+        <article class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md group">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 to-amber-500"></div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pengunjung hari ini</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 shadow-xs transition group-hover:scale-105">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+            </span>
+          </div>
+          <div class="mt-4">
+            <p id="traffic-visitors-today" class="font-display text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 sm:text-4xl">—</p>
+            <div class="mt-2.5">
+              <span id="traffic-today-change" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200/70">Pengunjung unik hari ini</span>
+            </div>
           </div>
         </article>
-        <article class="traffic-summary-card traffic-summary-card--views">
-          <span class="traffic-summary-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
-          </span>
-          <div class="min-w-0">
-            <p class="traffic-summary-label">Total tampilan</p>
-            <p id="traffic-views-total" class="traffic-summary-value">—</p>
-            <p class="traffic-summary-note">Sesuai rentang terpilih</p>
+
+        <!-- 2. Total Tampilan -->
+        <article class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md group">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 to-sky-600"></div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total tampilan</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 shadow-xs transition group-hover:scale-105">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg>
+            </span>
+          </div>
+          <div class="mt-4">
+            <p id="traffic-views-total" class="font-display text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 sm:text-4xl">—</p>
+            <p class="mt-2.5 text-xs font-medium text-slate-500">Sesuai rentang terpilih</p>
           </div>
         </article>
-        <article class="traffic-summary-card traffic-summary-card--month">
-          <span class="traffic-summary-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          </span>
-          <div class="min-w-0">
-            <p id="traffic-month-label" class="traffic-summary-label">Tampilan bulan ini</p>
-            <p id="traffic-month-views" class="traffic-summary-value">—</p>
-            <p class="traffic-summary-note">Sejak awal bulan</p>
+
+        <!-- 3. Tampilan Bulan Ini -->
+        <article class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md group">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 to-emerald-600"></div>
+          <div class="flex items-center justify-between gap-3">
+            <span id="traffic-month-label" class="text-xs font-bold uppercase tracking-wider text-slate-500">Tampilan bulan ini</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 shadow-xs transition group-hover:scale-105">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            </span>
+          </div>
+          <div class="mt-4">
+            <p id="traffic-month-views" class="font-display text-3xl font-extrabold tracking-tight tabular-nums text-slate-900 sm:text-4xl">—</p>
+            <p class="mt-2.5 text-xs font-medium text-slate-500">Akumulasi sejak awal bulan</p>
           </div>
         </article>
-        <article class="traffic-summary-card traffic-summary-card--popular">
-          <span class="traffic-summary-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
-          </span>
-          <div class="min-w-0">
-            <p class="traffic-summary-label">Halaman terpopuler</p>
-            <p id="traffic-top-page-name" class="traffic-summary-popular-name">—</p>
-            <p id="traffic-top-page-views" class="traffic-summary-note">Belum ada data</p>
+
+        <!-- 4. Halaman Terpopuler -->
+        <article class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md group">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-purple-400 to-purple-600"></div>
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Halaman terpopuler</span>
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600 border border-purple-200/70 shadow-xs transition group-hover:scale-105">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
+            </span>
+          </div>
+          <div class="mt-4">
+            <p id="traffic-top-page-name" class="font-display text-xl font-bold truncate text-slate-900 sm:text-2xl">—</p>
+            <p id="traffic-top-page-views" class="mt-2 text-xs font-medium text-slate-500">Belum ada data</p>
           </div>
         </article>
       </div>
 
-      <div class="traffic-chart-grid">
-        <article class="traffic-chart-card">
-          <div class="traffic-card-heading">
+      <!-- 2 Main Chart Cards -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Daily Visits (7 cols on lg) -->
+        <article class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs lg:col-span-7 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-4">
             <div>
-              <h3>Kunjungan harian</h3>
-              <p id="traffic-chart-subtitle" class="mt-1 text-xs text-slate-500">7 hari terakhir</p>
+              <div class="flex items-center gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600 border border-sky-100">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </span>
+                <h3 class="font-display text-base font-bold text-slate-900">Kunjungan Harian</h3>
+              </div>
+              <p id="traffic-chart-subtitle" class="mt-1 text-xs text-slate-500">Tujuh hari terakhir · tampilan halaman</p>
             </div>
-            <span class="traffic-chart-legend"><span></span>Tampilan halaman</span>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-sky-50 border border-sky-200/60 px-3 py-1 text-xs font-semibold text-sky-700">
+              <span class="h-2 w-2 rounded-full bg-sky-600"></span>
+              Tampilan
+            </span>
           </div>
-          <div id="traffic-chart" class="traffic-bar-chart" aria-label="Grafik kunjungan harian"></div>
-          <p id="traffic-chart-detail" class="sr-only" aria-live="polite"></p>
+          <div class="p-6">
+            <div id="traffic-chart" class="traffic-bar-chart w-full" aria-label="Grafik kunjungan harian"></div>
+            <p id="traffic-chart-detail" class="sr-only" aria-live="polite"></p>
+          </div>
         </article>
 
-        <article class="traffic-chart-card">
-          <div class="traffic-card-heading">
+        <!-- Pages Breakdown (5 cols on lg) -->
+        <article class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs lg:col-span-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-6 py-4">
             <div>
-              <h3>Kunjungan per halaman</h3>
+              <div class="flex items-center gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </span>
+                <h3 class="font-display text-base font-bold text-slate-900">Kunjungan per Halaman</h3>
+              </div>
               <p class="mt-1 text-xs text-slate-500">Distribusi pada rentang terpilih</p>
             </div>
           </div>
-          <div class="traffic-donut-layout">
-            <div id="traffic-category-chart" class="traffic-donut" role="img" aria-label="Diagram kunjungan per halaman">
-              <div class="traffic-donut-hole">
-                <strong id="traffic-donut-total">—</strong>
-                <span>Tampilan</span>
+          <div class="p-6">
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+              <div id="traffic-category-chart" class="traffic-donut relative flex h-36 w-36 shrink-0 items-center justify-center rounded-full shadow-inner" role="img" aria-label="Diagram kunjungan per halaman">
+                <div class="traffic-donut-hole flex h-24 w-24 flex-col items-center justify-center rounded-full bg-white shadow-md">
+                  <strong id="traffic-donut-total" class="font-display text-2xl font-extrabold text-slate-900">—</strong>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tampilan</span>
+                </div>
               </div>
+              <ol id="traffic-top-pages" class="w-full space-y-2.5 overflow-y-auto max-h-56 pr-1" aria-label="Rincian kunjungan per halaman"></ol>
             </div>
-            <ol id="traffic-top-pages" class="traffic-page-legend" aria-label="Rincian kunjungan per halaman"></ol>
           </div>
         </article>
       </div>
-      <p class="traffic-privacy-note">Pengunjung unik dihitung sebagai perkiraan berdasarkan ID acak di browser. IP dan data perangkat tidak direkam; halaman admin tidak dihitung. Data kunjungan disimpan hingga 180 hari.</p>
+
+      <p class="traffic-privacy-note text-xs text-slate-400">Pengunjung unik dihitung sebagai perkiraan berdasarkan ID acak di browser. IP dan data perangkat tidak direkam; halaman admin tidak dihitung. Data kunjungan disimpan hingga 180 hari.</p>
     </div>
   </section>
 
-  <section id="aktivitas" data-admin-view="aktivitas" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:mx-0 lg:ml-64 lg:max-w-none lg:px-8" data-reveal>
-    <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary-dark">Pemantauan admin</p>
-          <h2 class="mt-1 text-2xl font-bold text-ink">Log aktivitas</h2>
-          <p class="mt-1 text-sm text-slate-600">Aktivitas admin terbaru, termasuk hasil tindakan dan percobaan login.</p>
-        </div>
-        <button id="refresh-activity" type="button" class="rounded-lg px-4 py-2 text-sm font-semibold text-primary-dark ring-1 ring-primary-dark/30 hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark">Muat ulang</button>
-      </div>
-      <p id="activity-status" class="sr-only" role="status" aria-live="polite"></p>
-      <div class="mt-4 overflow-x-auto rounded-xl ring-1 ring-ink/10">
-        <table class="w-full min-w-2xl border-collapse text-left text-sm">
-          <thead class="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
-            <tr>
-              <th scope="col" class="px-4 py-3">Waktu</th>
-              <th scope="col" class="px-4 py-3">Pengguna</th>
-              <th scope="col" class="px-4 py-3">Aktivitas</th>
-              <th scope="col" class="px-4 py-3">Ringkasan</th>
-              <th scope="col" class="px-4 py-3">Hasil</th>
-            </tr>
-          </thead>
-          <tbody id="activity-list" class="divide-y divide-ink/10 bg-white">
-            <tr><td colspan="5" class="px-4 py-5 text-center text-slate-500">Memuat log aktivitas...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="mt-3 text-xs leading-relaxed text-slate-500">Log disimpan maksimal 180 hari atau 10.000 entri. Saat ini semua sesi menggunakan akun bersama “Admin”; log tidak merekam password, isi komentar, atau alamat IP.</p>
-    </div>
-  </section>
-
-  <section id="struktur-admin" data-admin-view="struktur-admin" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:mx-0 lg:ml-64 lg:max-w-none lg:px-8" data-reveal>
+  <!-- 3. STRUKTUR ORGANISASI -->
+  <section id="struktur-admin" data-admin-view="struktur-admin" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6 sm:pb-12 sm:pt-24 lg:mx-0 lg:ml-64 lg:px-8 lg:py-8" data-reveal>
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary-dark">Profil organisasi</p>
-        <h2 class="mt-1 text-2xl font-bold text-ink sm:text-3xl">Kelola struktur organisasi</h2>
-        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">Perbarui nama, jabatan, bagian, dan foto anggota. Perubahan akan langsung tampil pada halaman utama.</p>
+        <h2 class="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">Kelola struktur organisasi</h2>
+        <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">Perbarui nama, jabatan, bagian, dan foto anggota. Perubahan akan langsung tampil pada halaman utama.</p>
       </div>
-      <span id="struktur-admin-total" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-ink/10"></span>
+      <span id="struktur-admin-total" class="rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-600 ring-1 ring-ink/10 shadow-sm"></span>
     </div>
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(18rem,.75fr)_minmax(0,1.65fr)]">
       <form id="struktur-form" class="admin-card rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
-        <div class="mb-5">
+        <div class="mb-5 border-b border-ink/10 pb-4">
           <p id="struktur-form-kicker" class="text-xs font-bold uppercase tracking-[0.14em] text-primary-dark">Anggota baru</p>
-          <h3 id="struktur-form-title" class="mt-1 text-xl font-bold text-ink">Tambah anggota</h3>
+          <h3 id="struktur-form-title" class="mt-1 font-display text-xl font-bold text-ink">Tambah anggota</h3>
         </div>
         <div class="space-y-4">
           <div>
             <label for="struktur-name" class="text-sm font-semibold text-ink">Nama lengkap</label>
-            <input id="struktur-name" name="name" required minlength="2" maxlength="120" autocomplete="name" class="admin-input mt-1 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3 py-2.5" />
+            <input id="struktur-name" name="name" required minlength="2" maxlength="120" autocomplete="name" placeholder="Nama beserta gelar jika ada" class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
           </div>
           <div>
             <label for="struktur-position" class="text-sm font-semibold text-ink">Jabatan</label>
-            <input id="struktur-position" name="position" required minlength="2" maxlength="160" class="admin-input mt-1 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3 py-2.5" />
+            <input id="struktur-position" name="position" required minlength="2" maxlength="160" placeholder="Contoh: Kepala Badan, Sekretaris, Analis Kebijakan" class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
           </div>
           <div>
             <label for="struktur-section" class="text-sm font-semibold text-ink">Bagian organisasi</label>
-            <select id="struktur-section" name="sectionId" required class="admin-input mt-1 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3 py-2.5"></select>
+            <select id="struktur-section" name="sectionId" required class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary"></select>
           </div>
           <div>
             <label for="struktur-photo" class="text-sm font-semibold text-ink">Foto anggota</label>
-            <input id="struktur-photo" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="admin-input mt-1 block w-full rounded-xl border border-ink/15 bg-slate-50/70 p-2 text-sm" />
-            <p class="mt-1 text-xs leading-relaxed text-slate-500">JPG, PNG, atau WebP, maksimal 3 MB. Foto persegi atau potret akan tampil dipotong rapi.</p>
+            <div class="admin-upload-zone relative mt-1.5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-slate-50/60 p-4 transition hover:border-primary hover:bg-sky-50/30">
+              <svg class="h-8 w-8 text-primary-dark/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <p class="mt-2 text-xs font-semibold text-ink">Pilih pas foto resmi</p>
+              <p class="mt-0.5 text-[11px] text-slate-500">JPG, PNG, atau WebP &middot; maks. 3 MB</p>
+              <input id="struktur-photo" name="foto" type="file" accept="image/jpeg,image/png,image/webp" class="admin-input mt-2 block w-full rounded-lg border border-ink/15 bg-white p-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-primary-dark hover:file:bg-primary/30" />
+            </div>
+            <p class="mt-1.5 text-xs text-slate-500">Foto persegi atau potret akan ditampilkan secara proporsional.</p>
           </div>
-          <div id="struktur-photo-current" class="hidden rounded-xl bg-cream p-3">
+          <div id="struktur-photo-current" class="hidden rounded-xl bg-cream p-3 ring-1 ring-ink/10">
             <div class="flex items-center gap-3">
-              <img id="struktur-photo-preview" alt="" class="h-16 w-16 rounded-xl object-cover ring-1 ring-ink/10" />
+              <img id="struktur-photo-preview" alt="Foto tersimpan" class="h-16 w-16 rounded-xl object-cover ring-1 ring-ink/10" />
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-semibold text-ink">Foto tersimpan</p>
-                <label class="mt-1 flex items-center gap-2 text-xs text-slate-600"><input id="struktur-remove-photo" name="removePhoto" type="checkbox" value="true" /> Hapus foto lama</label>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Foto saat ini</p>
+                <label class="mt-1 flex items-center gap-2 text-xs font-semibold text-red-700 hover:text-red-800"><input id="struktur-remove-photo" name="removePhoto" type="checkbox" value="true" class="h-4 w-4 rounded border-ink/20 text-red-600 focus:ring-red-500" /> Hapus foto lama</label>
               </div>
             </div>
           </div>
-          <div id="struktur-photo-new-preview" class="hidden items-center gap-3 rounded-xl bg-cream p-3">
+          <div id="struktur-photo-new-preview" class="hidden items-center gap-3 rounded-xl bg-cream p-3 ring-1 ring-ink/10">
             <img id="struktur-photo-new-image" alt="Pratinjau foto baru" class="h-16 w-16 rounded-xl object-cover ring-1 ring-ink/10" />
-            <span id="struktur-photo-new-label" class="text-sm font-medium text-slate-600"></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold uppercase tracking-wider text-primary-dark">Foto baru terpilih</p>
+              <span id="struktur-photo-new-label" class="mt-0.5 block truncate text-xs font-medium text-slate-600"></span>
+            </div>
           </div>
         </div>
-        <div class="mt-6 flex flex-wrap gap-3">
-          <button id="struktur-submit" type="submit" class="rounded-xl bg-primary px-5 py-2.5 font-bold text-ink shadow-sm hover:bg-sky-200">Simpan anggota</button>
-          <button id="struktur-cancel" type="button" class="hidden rounded-xl px-5 py-2.5 font-semibold text-slate-600 ring-1 ring-ink/15 hover:bg-cream">Batal</button>
+        <div class="mt-6 flex flex-wrap gap-3 border-t border-ink/10 pt-4">
+          <button id="struktur-submit" type="submit" class="rounded-xl bg-primary px-5 py-2.5 font-bold text-ink shadow-sm transition hover:bg-sky-200">Simpan anggota</button>
+          <button id="struktur-cancel" type="button" class="hidden rounded-xl px-5 py-2.5 font-semibold text-slate-600 ring-1 ring-ink/15 transition hover:bg-cream">Batal</button>
         </div>
         <p id="struktur-feedback" class="mt-3 text-sm" role="status" aria-live="polite"></p>
       </form>
       <div id="struktur-admin-list" class="space-y-5">
-        <p class="rounded-2xl bg-white p-6 text-sm text-slate-500 ring-1 ring-ink/10">Memuat anggota...</p>
+        <p class="rounded-2xl bg-white p-6 text-sm text-slate-500 ring-1 ring-ink/10 shadow-sm">Memuat anggota...</p>
       </div>
     </div>
   </section>
 
-  <section id="dokumentasi" data-admin-view="dokumentasi" tabindex="-1" class="mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pb-12 lg:mx-0 lg:ml-64 lg:max-w-none lg:px-8" data-reveal>
-    <div class="mb-5">
-      <p class="text-sm font-bold uppercase tracking-wider text-accent">Galeri publik</p>
-      <h2 class="mt-1 text-2xl font-bold text-ink">Kelola dokumentasi kegiatan</h2>
-      <p class="mt-1 text-sm text-slate-600">Foto yang ditambahkan di sini akan tampil pada galeri dokumentasi di beranda.</p>
+  <!-- 4. DOKUMENTASI KEGIATAN -->
+  <section id="dokumentasi" data-admin-view="dokumentasi" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6 sm:pb-12 sm:pt-24 lg:mx-0 lg:ml-64 lg:px-8 lg:py-8" data-reveal>
+    <div class="mb-6">
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary-dark">Galeri publik</p>
+      <h2 class="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">Kelola dokumentasi kegiatan</h2>
+      <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">Foto yang ditambahkan di sini akan tampil pada galeri dokumentasi di beranda dan halaman arsip kegiatan.</p>
     </div>
-    <div class="grid items-start gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-      <form id="dokumentasi-form" class="space-y-4 rounded-xl bg-white p-6 ring-1 ring-ink/10">
-        <h3 class="text-lg font-bold text-ink">Buat postingan dokumentasi</h3>
-        <div>
-          <label for="dokumentasi-judul" class="text-sm font-semibold text-ink">Judul</label>
-          <input id="dokumentasi-judul" name="judul" required minlength="5" maxlength="200" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+    <div class="grid items-start gap-8 lg:grid-cols-[minmax(18rem,0.85fr)_minmax(0,1.15fr)]">
+      <form id="dokumentasi-form" class="admin-card space-y-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
+        <div class="border-b border-ink/10 pb-4">
+          <p class="text-xs font-bold uppercase tracking-[0.14em] text-primary-dark">Unggah dokumentasi</p>
+          <h3 class="mt-1 font-display text-xl font-bold text-ink">Buat postingan album</h3>
         </div>
-        <div class="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label for="dokumentasi-judul" class="text-sm font-semibold text-ink">Judul kegiatan</label>
+          <input id="dokumentasi-judul" name="judul" required minlength="5" maxlength="200" placeholder="Contoh: Rapat Koordinasi Forum Kewaspadaan Dini" class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
           <div>
-            <label for="dokumentasi-kategori" class="text-sm font-semibold text-ink">Bidang</label>
-            <select id="dokumentasi-kategori" name="kategori" required class="mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2"></select>
+            <label for="dokumentasi-kategori" class="text-sm font-semibold text-ink">Bidang / Kategori</label>
+            <select id="dokumentasi-kategori" name="kategori" required class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary"></select>
           </div>
           <div>
             <label for="dokumentasi-tanggal" class="text-sm font-semibold text-ink">Tanggal kegiatan</label>
-            <input id="dokumentasi-tanggal" name="tanggal" type="date" required class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+            <input id="dokumentasi-tanggal" name="tanggal" type="date" required class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
           </div>
         </div>
         <div>
-          <label for="dokumentasi-gambar" class="text-sm font-semibold text-ink">Foto (JPG, PNG, WebP; maks. 10 foto, 3 MB per foto)</label>
-          <input id="dokumentasi-gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp" multiple required class="mt-1 w-full text-sm" />
-          <p class="mt-1 text-xs text-slate-500">Pilih beberapa foto sekaligus untuk membuat satu postingan album. Foto pertama menjadi sampul.</p>
+          <label for="dokumentasi-gambar" class="text-sm font-semibold text-ink">Foto kegiatan</label>
+          <div class="admin-upload-zone relative mt-1.5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-ink/20 bg-slate-50/60 p-4 transition hover:border-primary hover:bg-sky-50/30">
+            <svg class="h-8 w-8 text-primary-dark/70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+            <p class="mt-2 text-xs font-semibold text-ink">Pilih 1 hingga 10 foto kegiatan</p>
+            <p class="mt-0.5 text-[11px] text-slate-500">JPG, PNG, atau WebP &middot; maks. 3 MB per foto</p>
+            <input id="dokumentasi-gambar" name="gambar" type="file" accept="image/jpeg,image/png,image/webp" multiple required class="admin-input mt-2 block w-full rounded-lg border border-ink/15 bg-white p-2 text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-primary/20 file:px-3 file:py-1 file:text-xs file:font-bold file:text-primary-dark hover:file:bg-primary/30" />
+          </div>
+          <p class="mt-1.5 text-xs text-slate-500">Foto pertama otomatis menjadi sampul album dokumentasi.</p>
           <div id="dokumentasi-preview" class="mt-3 hidden grid-cols-3 gap-2 sm:grid-cols-5" aria-live="polite"></div>
         </div>
         <div>
           <label for="dokumentasi-keterangan" class="text-sm font-semibold text-ink">Keterangan (opsional)</label>
-          <textarea id="dokumentasi-keterangan" name="keterangan" rows="3" maxlength="500" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2"></textarea>
+          <textarea id="dokumentasi-keterangan" name="keterangan" rows="3" maxlength="500" placeholder="Ringkasan atau catatan singkat mengenai kegiatan ini..." class="admin-input mt-1.5 w-full rounded-xl border border-ink/15 bg-slate-50/70 px-3.5 py-2.5 text-sm transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button id="dokumentasi-submit" type="submit" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-ink hover:bg-accent hover:text-white">Terbitkan postingan</button>
+        <div class="flex flex-wrap items-center gap-3 border-t border-ink/10 pt-4">
+          <button id="dokumentasi-submit" type="submit" class="rounded-xl bg-primary px-5 py-2.5 font-bold text-ink shadow-sm transition hover:bg-sky-200">Terbitkan postingan</button>
           <span id="dokumentasi-feedback" class="text-sm" role="status" aria-live="polite"></span>
         </div>
       </form>
       <div>
-        <h3 class="text-lg font-bold text-ink">Foto tersimpan <span id="dokumentasi-total" class="text-base font-normal text-slate-500"></span></h3>
-        <ul id="dokumentasi-admin-list" class="mt-4 grid gap-3 sm:grid-cols-2"></ul>
+        <div class="mb-4 flex items-center justify-between">
+          <h3 class="font-display text-xl font-bold text-ink">Foto tersimpan <span id="dokumentasi-total" class="text-sm font-semibold text-primary-dark"></span></h3>
+        </div>
+        <ul id="dokumentasi-admin-list" class="grid gap-3 sm:grid-cols-2"></ul>
       </div>
     </div>
   </section>
 
-  <section id="pengaturan" data-admin-view="pengaturan" tabindex="-1" class="mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pb-12 lg:mx-0 lg:ml-64 lg:max-w-none lg:px-8">
-    <div class="rounded-xl bg-white p-6 ring-1 ring-ink/10 sm:p-8" data-reveal>
-      <div class="mb-6">
-        <h2 class="text-2xl font-bold text-ink">Pengaturan situs</h2>
-        <p class="mt-1 text-sm text-slate-600">Perbarui informasi yang tampil di website. Perubahan disimpan di server dan langsung berlaku.</p>
+  <!-- 5. PENGATURAN SITUS -->
+  <section id="pengaturan" data-admin-view="pengaturan" tabindex="-1" class="mx-auto max-w-5xl px-4 pb-12 pt-20 sm:px-6 sm:pb-16 sm:pt-24 lg:mx-0 lg:ml-64 lg:px-8 lg:py-8" data-reveal>
+    <div class="mb-8 border-b border-slate-200/80 pb-6">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center rounded-md bg-sky-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-sky-800">Konfigurasi Sistem</span>
       </div>
-      <form id="site-settings-form" class="space-y-6">
-        <fieldset class="grid gap-4 sm:grid-cols-2">
-          <legend class="mb-3 text-lg font-bold text-ink">Identitas dan kontak</legend>
+      <h2 class="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Pengaturan Situs</h2>
+      <p class="mt-1 text-sm text-slate-500">Perbarui identitas instansi, kontak layanan publik, dan banner pengumuman beranda.</p>
+    </div>
+    
+    <form id="site-settings-form" class="space-y-8">
+      <!-- Card 1: Identitas & Kontak -->
+      <fieldset class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+        <div class="flex items-center gap-3.5 border-b border-slate-200/80 bg-slate-50/80 px-6 py-4.5">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600 border border-sky-200/70 shadow-xs">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/>
+            </svg>
+          </span>
           <div>
-            <label for="setting-brand" class="text-sm font-semibold">Nama singkat di menu</label>
-            <input id="setting-brand" name="brandName" required maxlength="80" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+            <legend class="font-display text-base font-bold text-slate-900">Identitas Lembaga &amp; Kontak Resmi</legend>
+            <p class="mt-0.5 text-xs text-slate-500">Nama resmi instansi, kontak layanan publik, dan alamat yang tampil pada header dan footer website.</p>
+          </div>
+        </div>
+        <div class="space-y-5 p-6 sm:p-7">
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label for="setting-brand" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama singkat di menu <span class="text-rose-500">*</span></label>
+              <input id="setting-brand" name="brandName" required maxlength="80" placeholder="Contoh: BAKESBANGPOL" class="admin-input h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400" />
+            </div>
+            <div>
+              <label for="setting-district" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Kabupaten / Kota <span class="text-rose-500">*</span></label>
+              <input id="setting-district" name="district" required maxlength="80" placeholder="Contoh: Kabupaten Ponorogo" class="admin-input h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400" />
+            </div>
           </div>
           <div>
-            <label for="setting-district" class="text-sm font-semibold">Nama kabupaten/kota</label>
-            <input id="setting-district" name="district" required maxlength="80" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="setting-organization" class="text-sm font-semibold">Nama lengkap instansi</label>
-            <input id="setting-organization" name="organizationName" required maxlength="120" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
-          </div>
-          <div class="sm:col-span-2">
-            <label for="setting-address" class="text-sm font-semibold">Alamat</label>
-            <input id="setting-address" name="address" maxlength="240" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+            <label for="setting-organization" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama lengkap instansi <span class="text-rose-500">*</span></label>
+            <input id="setting-organization" name="organizationName" required maxlength="120" placeholder="Contoh: Badan Kesatuan Bangsa dan Politik Kabupaten Ponorogo" class="admin-input h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400" />
           </div>
           <div>
-            <label for="setting-phone" class="text-sm font-semibold">Telepon</label>
-            <input id="setting-phone" name="phone" type="tel" maxlength="40" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+            <label for="setting-address" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Alamat kantor</label>
+            <input id="setting-address" name="address" maxlength="240" placeholder="Contoh: Jl. Aloon-Aloon Utara No. 1, Ponorogo, Jawa Timur" class="admin-input h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400" />
+          </div>
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label for="setting-phone" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nomor telepon kantor</label>
+              <input id="setting-phone" name="phone" type="tel" maxlength="40" placeholder="Contoh: (0352) 123456" class="admin-input h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400" />
+            </div>
+            <div>
+              <label for="setting-email" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Email resmi</label>
+              <input id="setting-email" name="email" type="email" maxlength="120" placeholder="Contoh: bakesbangpol@ponorogo.go.id" class="admin-input h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400" />
+            </div>
           </div>
           <div>
-            <label for="setting-email" class="text-sm font-semibold">Email</label>
-            <input id="setting-email" name="email" type="email" maxlength="120" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
+            <label for="setting-hours" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Jam operasional layanan</label>
+            <input id="setting-hours" name="serviceHours" maxlength="120" placeholder="Contoh: Senin - Jumat, 07:30 - 15:30 WIB" class="admin-input h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400" />
           </div>
-          <div class="sm:col-span-2">
-            <label for="setting-hours" class="text-sm font-semibold">Jam layanan</label>
-            <input id="setting-hours" name="serviceHours" maxlength="120" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2" />
-          </div>
-        </fieldset>
+        </div>
+      </fieldset>
 
-        <fieldset class="space-y-3 border-t border-ink/10 pt-5">
-          <legend class="text-lg font-bold text-ink">Pengumuman di website</legend>
-          <label class="flex items-center gap-3 text-sm font-semibold">
-            <input id="setting-announcement-enabled" name="announcementEnabled" type="checkbox" class="h-4 w-4" />
-            Tampilkan banner pengumuman
+      <!-- Card 2: Pengumuman Publik -->
+      <fieldset class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+        <div class="flex items-center gap-3.5 border-b border-slate-200/80 bg-slate-50/80 px-6 py-4.5">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 shadow-xs">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+          </span>
+          <div>
+            <legend class="font-display text-base font-bold text-slate-900">Banner Pengumuman Beranda</legend>
+            <p class="mt-0.5 text-xs text-slate-500">Pita pengumuman mendesak atau informasi khusus yang muncul di bagian paling atas halaman utama.</p>
+          </div>
+        </div>
+        <div class="space-y-5 p-6 sm:p-7">
+          <label class="flex cursor-pointer items-start gap-3.5 rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 transition hover:bg-slate-100/70 hover:border-slate-300">
+            <input id="setting-announcement-enabled" name="announcementEnabled" type="checkbox" class="mt-0.5 h-4.5 w-4.5 rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+            <div>
+              <span class="text-sm font-bold text-slate-900">Tampilkan pita pengumuman di beranda publik</span>
+              <p class="mt-0.5 text-xs text-slate-500">Jika dicentang, teks informasi di bawah akan langsung tampil sebagai pita banner di bagian paling atas website.</p>
+            </div>
           </label>
           <div>
-            <label for="setting-announcement" class="text-sm font-semibold">Isi pengumuman (maksimal 300 karakter)</label>
-            <textarea id="setting-announcement" name="announcement" rows="3" maxlength="300" class="mt-1 w-full rounded-lg border border-ink/20 px-3 py-2"></textarea>
+            <label for="setting-announcement" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Teks isi pengumuman (maksimal 300 karakter)</label>
+            <textarea id="setting-announcement" name="announcement" rows="3" maxlength="300" placeholder="Tuliskan teks pengumuman yang ingin disampaikan ke masyarakat..." class="admin-input w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm font-medium text-slate-900 shadow-xs transition hover:border-slate-400 focus:border-sky-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sky-500/10 placeholder:text-slate-400"></textarea>
           </div>
-        </fieldset>
-
-        <div class="border-t border-ink/10 pt-5">
-          <h3 class="text-lg font-bold text-ink">FAQ situs</h3>
-          <p class="mt-1 text-sm leading-relaxed text-slate-600">FAQ menampilkan jawaban tetap tentang layanan dan navigasi situs. FAQ tidak mengirim pertanyaan ke layanan AI.</p>
         </div>
+      </fieldset>
 
-        <div class="flex flex-wrap items-center gap-3 border-t border-ink/10 pt-5">
-          <button id="save-site-settings" type="submit" class="rounded-lg bg-primary px-5 py-2.5 font-semibold text-ink hover:bg-accent hover:text-white">Simpan pengaturan</button>
-          <span id="site-settings-feedback" class="text-sm" role="status" aria-live="polite"></span>
+      <!-- Action Footer -->
+      <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
+        <div class="flex items-center gap-3">
+          <button id="save-site-settings" type="submit" class="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Simpan Pengaturan
+          </button>
+          <span id="site-settings-feedback" class="text-sm font-semibold" role="status" aria-live="polite"></span>
         </div>
-      </form>
+        <p class="text-xs text-slate-400">Perubahan langsung disinkronkan ke basis data.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- 6. LOG AKTIVITAS (Reordered to match sidebar) -->
+  <section id="aktivitas" data-admin-view="aktivitas" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6 sm:pb-12 sm:pt-24 lg:mx-0 lg:ml-64 lg:px-8 lg:py-8" data-reveal>
+    <div class="admin-card rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary-dark">Audit &amp; Pemantauan</p>
+          <h2 class="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">Log aktivitas</h2>
+          <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">Catatan riwayat tindakan pengurus admin, mutasi data, dan percobaan login ke panel administrasi.</p>
+        </div>
+        <button id="refresh-activity" type="button" class="rounded-xl px-4 py-2 text-xs font-bold text-primary-dark ring-1 ring-primary-dark/30 transition hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark">Muat ulang</button>
+      </div>
+      <p id="activity-status" class="sr-only" role="status" aria-live="polite"></p>
+      
+      <div class="relative mt-5">
+        <p class="mb-1.5 text-xs text-slate-400 sm:hidden">&larr; Geser tabel ke samping untuk melihat detail kolom &rarr;</p>
+        <div class="overflow-x-auto rounded-xl ring-1 ring-ink/10">
+          <table class="w-full min-w-2xl border-collapse text-left text-sm">
+            <thead class="border-b border-ink/10 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <tr>
+                <th scope="col" class="px-4 py-3.5">Waktu</th>
+                <th scope="col" class="px-4 py-3.5">Pengguna</th>
+                <th scope="col" class="px-4 py-3.5">Aktivitas</th>
+                <th scope="col" class="px-4 py-3.5">Ringkasan</th>
+                <th scope="col" class="px-4 py-3.5 text-right sm:text-left">Hasil</th>
+              </tr>
+            </thead>
+            <tbody id="activity-list" class="divide-y divide-ink/10 bg-white">
+              <tr><td colspan="5" class="px-4 py-5 text-center text-slate-500">Memuat log aktivitas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="mt-3 text-xs leading-relaxed text-slate-500">Log disimpan otomatis maksimal 180 hari atau hingga 10.000 entri terakhir. Informasi sensitif seperti kata sandi dan alamat IP tidak disimpan demi privasi.</p>
     </div>
   </section>
 
-  <section id="moderasi" data-admin-view="moderasi" tabindex="-1" class="mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pb-12 lg:mx-0 lg:ml-64 lg:max-w-none lg:px-8" data-reveal>
-    <h2 class="text-2xl font-bold text-ink">Moderasi komentar</h2>
-    <div class="mt-5 grid gap-8 lg:grid-cols-2">
-      <div>
-        <h3 class="text-lg font-bold text-ink">Laporan pengunjung</h3>
-        <ul id="laporan-list" class="mt-3 space-y-3"></ul>
+  <!-- 7. MODERASI KOMENTAR -->
+  <section id="moderasi" data-admin-view="moderasi" tabindex="-1" class="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6 sm:pb-12 sm:pt-24 lg:mx-0 lg:ml-64 lg:px-8 lg:py-8" data-reveal>
+    <div class="mb-6">
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-primary-dark">Interaksi pengunjung</p>
+      <h2 class="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">Moderasi komentar &amp; laporan</h2>
+      <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">Tinjau laporan pengunjung dan moderasi persetujuan komentar publik sebelum ditampilkan pada website.</p>
+    </div>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <!-- Laporan Pengunjung -->
+      <div class="admin-card rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
+        <div class="flex items-center justify-between border-b border-ink/10 pb-4">
+          <div>
+            <h3 class="font-display text-lg font-bold text-ink">Laporan pengunjung</h3>
+            <p class="mt-0.5 text-xs text-slate-500">Komentar yang dilaporkan masyarakat karena melanggar aturan.</p>
+          </div>
+        </div>
+        <ul id="laporan-list" class="mt-4 space-y-3"></ul>
       </div>
-      <div>
-        <h3 class="text-lg font-bold text-ink">Komentar terbaru</h3>
-        <label for="komentar-status-filter" class="mt-2 block text-sm font-semibold text-slate-600">Filter moderasi</label>
-        <select id="komentar-status-filter" class="mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 text-sm sm:max-w-xs">
-          <option value="pending">Menunggu persetujuan</option>
-          <option value="approved">Sudah ditampilkan</option>
-          <option value="rejected">Ditolak</option>
-          <option value="all">Semua status</option>
-        </select>
-        <ul id="komentar-admin-list" class="mt-3 space-y-3"></ul>
+
+      <!-- Komentar Terbaru -->
+      <div class="admin-card rounded-2xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-4">
+          <div>
+            <h3 class="font-display text-lg font-bold text-ink">Komentar terbaru</h3>
+            <p class="mt-0.5 text-xs text-slate-500">Penyaringan dan peninjauan komentar berita.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="komentar-status-filter" class="text-xs font-bold uppercase tracking-wider text-slate-500">Status:</label>
+            <select id="komentar-status-filter" class="admin-input rounded-lg border border-ink/20 bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-xs">
+              <option value="pending">Menunggu persetujuan</option>
+              <option value="approved">Sudah ditampilkan</option>
+              <option value="rejected">Ditolak</option>
+              <option value="all">Semua status</option>
+            </select>
+          </div>
+        </div>
+        <ul id="komentar-admin-list" class="mt-4 space-y-3"></ul>
       </div>
     </div>
   </section>

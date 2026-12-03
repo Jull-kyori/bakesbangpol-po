@@ -101,8 +101,6 @@
     }
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-label', 'Buka menu');
-    const bottomMenuButton = document.querySelector('[data-bottom-menu]');
-    if (bottomMenuButton) bottomMenuButton.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('public-menu-open');
     mobileMenuInertState.forEach(([element, inert]) => { element.inert = inert; });
     mobileMenuInertState = [];
@@ -140,7 +138,7 @@
     }).join('');
 
     // Menu HP: submenu berupa daftar yang bisa dibuka-tutup
-    const mobile = MENU.map((m) => {
+    const mobile = MENU.filter((m) => !['Beranda', 'Berita', 'Dokumentasi'].includes(m.t)).map((m) => {
       const currentPage = !m.external && !m.h.includes('#') && new URL(m.h, location.href).pathname === location.pathname;
       const activeClass = currentPage ? ' text-primary' : '';
       const current = currentPage ? ' aria-current="page"' : '';
@@ -195,6 +193,24 @@
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
         </button>
       </div>
+      <nav aria-label="Navigasi utama" class="mb-5 grid grid-cols-2 gap-2">
+        <a href="/" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+          <span>Beranda</span>
+        </a>
+        <a href="/#beranda-cari" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <span>Cari</span>
+        </a>
+        <a href="/berita.html" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M5 4v13a3 3 0 0 0 3 3M9 8h8M9 12h8M9 16h5"/></svg>
+          <span>Berita</span>
+        </a>
+        <a href="/#dokumentasi" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Dokumentasi</span>
+        </a>
+      </nav>
       <div class="flex flex-col gap-1 text-sm font-semibold">${mobile}</div>`;
     document.body.append(backdrop, panel);
 
@@ -226,8 +242,6 @@
       }
       btn.setAttribute('aria-expanded', String(open));
       btn.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
-      const bottomMenuButton = document.querySelector('[data-bottom-menu]');
-      if (bottomMenuButton) bottomMenuButton.setAttribute('aria-expanded', String(open));
     }
 
     btn.addEventListener('click', () => {
@@ -276,52 +290,6 @@
       onScroll();
     }
 
-    const bottomNav = document.createElement('nav');
-    bottomNav.className = 'mobile-bottom-nav';
-    bottomNav.setAttribute('aria-label', 'Navigasi utama seluler');
-    bottomNav.innerHTML = `
-      <a href="/" data-bottom-nav="home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-        <span>Beranda</span>
-      </a>
-      <a href="/#beranda-cari" data-bottom-nav="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <span>Cari</span>
-      </a>
-      <a href="/berita.html" data-bottom-nav="news">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M5 4v13a3 3 0 0 0 3 3M9 8h8M9 12h8M9 16h5"/></svg>
-        <span>Berita</span>
-      </a>
-      <a href="/#dokumentasi" data-bottom-nav="docs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-        <span>Dokumentasi</span>
-      </a>
-      <button type="button" data-bottom-menu aria-label="Buka menu lainnya" aria-controls="menu-panel" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
-        <span>Menu</span>
-      </button>`;
-    document.body.appendChild(bottomNav);
-
-    function updateBottomNav() {
-      const currentPath = location.pathname;
-      const hash = location.hash;
-      const active = hash === '#beranda-cari' ? 'search'
-        : hash === '#dokumentasi' ? 'docs'
-          : currentPath === '/berita.html' || currentPath === '/berita-detail.html' ? 'news'
-            : currentPath === '/' ? 'home' : '';
-      bottomNav.querySelectorAll('a[data-bottom-nav]').forEach((link) => {
-        if (link.dataset.bottomNav === active) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
-      });
-    }
-    updateBottomNav();
-    addEventListener('hashchange', updateBottomNav);
-    addEventListener('popstate', updateBottomNav);
-    bottomNav.querySelector('[data-bottom-menu]').addEventListener('click', (event) => {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      setMobileMenuOpen(open, event.currentTarget, true);
-      if (open) panel.scrollTop = 0;
-    });
   }
 
   // ---- Footer ----

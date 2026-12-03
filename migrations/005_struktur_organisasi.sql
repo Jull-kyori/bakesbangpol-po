@@ -1,35 +1,37 @@
 ALTER TABLE app_state DROP CONSTRAINT app_state_key_check;
 ALTER TABLE app_state
   ADD CONSTRAINT app_state_key_check
-  CHECK (key IN ('berita', 'komentar', 'site-settings', 'dokumentasi', 'struktur'));
+  CHECK (`key` IN ('berita', 'komentar', 'site-settings', 'dokumentasi', 'struktur'));
 
 ALTER TABLE app_state DROP CONSTRAINT app_state_value_shape;
 ALTER TABLE app_state
   ADD CONSTRAINT app_state_value_shape
   CHECK (
-    (key = 'berita' AND jsonb_typeof(value) = 'array')
-    OR (
-      key = 'komentar'
-      AND jsonb_typeof(value) = 'object'
-      AND COALESCE(jsonb_typeof(value -> 'comments') = 'array', FALSE)
-      AND COALESCE(jsonb_typeof(value -> 'reactions') = 'array', FALSE)
-      AND COALESCE(jsonb_typeof(value -> 'reports') = 'array', FALSE)
-    )
-    OR (key = 'site-settings' AND jsonb_typeof(value) = 'object')
-    OR (key = 'dokumentasi' AND jsonb_typeof(value) = 'array')
-    OR (
-      key = 'struktur'
-      AND jsonb_typeof(value) = 'object'
-      AND COALESCE(jsonb_typeof(value -> 'sections') = 'array', FALSE)
-      AND COALESCE(jsonb_typeof(value -> 'members') = 'array', FALSE)
+    JSON_VALID(value)
+    AND (
+      (`key` = 'berita' AND JSON_TYPE(value) = 'ARRAY')
+      OR (
+        `key` = 'komentar'
+        AND JSON_TYPE(value) = 'OBJECT'
+        AND COALESCE(JSON_TYPE(JSON_EXTRACT(value, '$.comments')) = 'ARRAY', FALSE)
+        AND COALESCE(JSON_TYPE(JSON_EXTRACT(value, '$.reactions')) = 'ARRAY', FALSE)
+        AND COALESCE(JSON_TYPE(JSON_EXTRACT(value, '$.reports')) = 'ARRAY', FALSE)
+      )
+      OR (`key` = 'site-settings' AND JSON_TYPE(value) = 'OBJECT')
+      OR (`key` = 'dokumentasi' AND JSON_TYPE(value) = 'ARRAY')
+      OR (
+        `key` = 'struktur'
+        AND JSON_TYPE(value) = 'OBJECT'
+        AND COALESCE(JSON_TYPE(JSON_EXTRACT(value, '$.sections')) = 'ARRAY', FALSE)
+        AND COALESCE(JSON_TYPE(JSON_EXTRACT(value, '$.members')) = 'ARRAY', FALSE)
+      )
     )
   );
 
-INSERT INTO app_state (key, value)
+INSERT IGNORE INTO app_state (`key`, value)
 VALUES (
   'struktur',
-  $structure$
-  {
+  '{
     "sections": [
       {"id":"pimpinan","title":"Pimpinan","description":"Pimpinan Badan Kesatuan Bangsa dan Politik Kabupaten Ponorogo."},
       {"id":"sekretariat","title":"Sekretariat","description":"Administrasi umum, kepegawaian, keuangan, perencanaan, dan pelaporan."},
@@ -43,7 +45,7 @@ VALUES (
       {"id":"rini-listyowati","sectionId":"sekretariat","name":"Rini Listyowati, S.H.","position":"Perencana Ahli Muda","photo":"","order":2},
       {"id":"lestari-dewi-utami","sectionId":"sekretariat","name":"Lestari Dewi Utami, S.H.","position":"Analis Keuangan Pemerintah Pusat & Daerah Ahli Muda","photo":"","order":3},
       {"id":"lilik-mariyani","sectionId":"sekretariat","name":"Lilik Mariyani, S.Sos.","position":"Penelaah Teknis Kebijakan","photo":"","order":4},
-      {"id":"mailani-saadah","sectionId":"sekretariat","name":"Mailani Sa'adah, S.E.I.","position":"Arsiparis Ahli Pertama","photo":"","order":5},
+      {"id":"mailani-saadah","sectionId":"sekretariat","name":"Mailani Sa''adah, S.E.I.","position":"Arsiparis Ahli Pertama","photo":"","order":5},
       {"id":"nidia-sukmawati","sectionId":"sekretariat","name":"Nidia Sukmawati Rahardi, S.Ak.","position":"Pengolah Data dan Informasi","photo":"","order":6},
       {"id":"sumono","sectionId":"sekretariat","name":"Sumono","position":"Pengadministrasi Perkantoran","photo":"","order":7},
       {"id":"sumarni","sectionId":"sekretariat","name":"Sumarni","position":"Pengadministrasi Perkantoran","photo":"","order":8},
@@ -69,7 +71,5 @@ VALUES (
       {"id":"rudi-kristanto","sectionId":"ideologi","name":"Rudi Kristanto","position":"Pengadministrasi Perkantoran","photo":"","order":4},
       {"id":"sepvina-dwi-santoso","sectionId":"ideologi","name":"Sepvina Dwi Santoso, A.Md.Kom.","position":"Pranata Komputer Terampil","photo":"","order":5}
     ]
-  }
-  $structure$::jsonb
-)
-ON CONFLICT (key) DO NOTHING;
+  }'
+);

@@ -166,16 +166,21 @@
     const d = await api('/api/berita?limit=10&page=' + page);
     $('#total').textContent = '(' + d.total + ')';
     $('#list').innerHTML = d.items.length ? d.items.map((b) => `
-      <li class="flex items-center gap-4 rounded-xl bg-white p-4 ring-1 ring-ink/10">
-        ${b.gambar ? `<img src="${esc(b.gambar)}" alt="" class="h-16 w-16 rounded-lg object-cover">`
-                   : '<div class="flex h-16 w-16 items-center justify-center rounded-lg bg-primary/15 font-bold text-primary-dark">B</div>'}
+      <li class="admin-card flex items-center gap-3.5 sm:gap-4 rounded-2xl bg-white p-3.5 sm:p-4 shadow-sm ring-1 ring-ink/10 transition hover:border-primary/40">
+        ${b.gambar ? `<img src="${esc(b.gambar)}" alt="" class="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl object-cover ring-1 ring-ink/10">`
+                   : '<div class="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl bg-primary/15 font-display text-lg font-bold text-primary-dark">B</div>'}
         <div class="min-w-0 flex-1">
-          <p class="truncate font-semibold text-ink">${esc(b.judul)}</p>
-          <p class="text-sm text-slate-500">${esc(b.kategori)} &middot; ${esc(b.tanggal)}</p>
+          <p class="line-clamp-2 text-sm sm:text-base font-bold text-ink leading-snug">${esc(b.judul)}</p>
+          <div class="mt-1.5 flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-primary-dark ring-1 ring-primary/20">${esc(b.kategori)}</span>
+            <span class="text-xs text-slate-500">${esc(b.tanggal)}</span>
+          </div>
         </div>
-        <button data-edit="${esc(b.id)}" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-accent ring-1 ring-accent/40 hover:bg-accent hover:text-white">Edit</button>
-        <button data-del="${esc(b.id)}" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-700 hover:text-white">Hapus</button>
-      </li>`).join('') : '<li class="rounded-xl bg-white p-8 text-center text-slate-600">Belum ada berita. Tulis berita pertama di formulir.</li>';
+        <div class="flex shrink-0 flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
+          <button data-edit="${esc(b.id)}" class="rounded-xl px-3 py-1.5 text-xs font-bold text-primary-dark ring-1 ring-primary-dark/25 transition hover:bg-primary/15">Edit</button>
+          <button data-del="${esc(b.id)}" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-50">Hapus</button>
+        </div>
+      </li>`).join('') : '<li class="rounded-2xl bg-white p-8 text-center text-slate-600 ring-1 ring-ink/10 shadow-sm">Belum ada berita. Tulis berita pertama di formulir.</li>';
     if (window.FX) window.FX.reveal($('#list').children);
 
     let h = '';
@@ -192,35 +197,58 @@
       api('/api/admin/komentar?status=' + encodeURIComponent(filter))
     ]);
     $('#laporan-list').innerHTML = reports.items.length ? reports.items.map((report) => `
-      <li class="rounded-xl bg-white p-4 ring-1 ring-ink/10">
-        <div class="flex flex-wrap justify-between gap-2">
-          <p class="font-semibold text-ink">${esc(report.alasan)} <span class="text-sm font-normal ${report.status === 'baru' ? 'text-red-700' : 'text-slate-500'}">(${report.status === 'baru' ? 'Baru' : 'Ditinjau'})</span></p>
-          <time class="text-xs text-slate-500">${esc(new Date(report.createdAt).toLocaleString('id-ID'))}</time>
+      <li class="rounded-xl border border-ink/10 bg-slate-50/60 p-4 transition hover:bg-white hover:shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${report.status === 'baru' ? 'bg-rose-100 text-rose-800 ring-1 ring-rose-200' : 'bg-slate-100 text-slate-700'}">${report.status === 'baru' ? 'Laporan Baru' : 'Sudah Ditinjau'}</span>
+            <p class="font-bold text-ink text-sm">${esc(report.alasan)}</p>
+          </div>
+          <time class="text-xs text-slate-500 font-mono">${esc(new Date(report.createdAt).toLocaleString('id-ID'))}</time>
         </div>
-        <p class="mt-1 text-xs text-slate-500">${esc(report.judulBerita)}</p>
-        <p class="mt-2 text-sm"><strong>${esc(report.namaKomentar)}:</strong> ${esc(report.isiKomentar)}</p>
-        ${report.detail ? `<p class="mt-1 text-sm text-slate-600">Keterangan: ${esc(report.detail)}</p>` : ''}
-        <div class="mt-3 flex flex-wrap gap-2">
-          ${report.status === 'baru' ? `<button data-review-report="${esc(report.id)}" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-primary-dark ring-1 ring-primary-dark/30 hover:bg-primary/15">Tandai ditinjau</button>` : ''}
-          <button data-delete-reported="${esc(report.commentId)}" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-50">Hapus komentar</button>
-          <button data-clear-report="${esc(report.id)}" class="rounded-lg px-3 py-1.5 text-sm text-slate-600 ring-1 ring-ink/15 hover:bg-cream">Hapus laporan</button>
+        <p class="mt-1.5 text-xs font-medium text-primary-dark flex items-center gap-1">
+          <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+          ${esc(report.judulBerita)}
+        </p>
+        <div class="mt-2.5 rounded-lg bg-white p-3 ring-1 ring-ink/10 text-xs sm:text-sm">
+          <p class="font-semibold text-ink">${esc(report.namaKomentar)}</p>
+          <p class="mt-1 text-slate-700 italic">“${esc(report.isiKomentar)}”</p>
         </div>
-      </li>`).join('') : '<li class="rounded-xl bg-white p-4 text-sm text-slate-500 ring-1 ring-ink/10">Belum ada laporan.</li>';
+        ${report.detail ? `<p class="mt-2 text-xs text-slate-600 bg-amber-50/60 p-2 rounded-lg border border-amber-200/60"><strong class="text-amber-800">Catatan pelapor:</strong> ${esc(report.detail)}</p>` : ''}
+        <div class="mt-3.5 flex flex-wrap items-center gap-2 border-t border-ink/5 pt-2.5">
+          ${report.status === 'baru' ? `<button data-review-report="${esc(report.id)}" class="rounded-xl px-3 py-1.5 text-xs font-bold text-primary-dark ring-1 ring-primary-dark/30 hover:bg-primary/15 transition">Tandai ditinjau</button>` : ''}
+          <button data-delete-reported="${esc(report.commentId)}" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50 transition">Hapus komentar</button>
+          <button data-clear-report="${esc(report.id)}" class="rounded-xl px-3 py-1.5 text-xs text-slate-600 ring-1 ring-ink/15 hover:bg-slate-100 transition">Abaikan laporan</button>
+        </div>
+      </li>`).join('') : '<li class="rounded-xl bg-slate-50/70 p-4 text-center text-sm text-slate-500 ring-1 ring-ink/10">Belum ada laporan dari pengunjung.</li>';
     $('#komentar-admin-list').innerHTML = comments.items.length ? comments.items.map((comment) => `
-      <li class="rounded-xl bg-white p-4 ring-1 ring-ink/10">
-        <div class="flex flex-wrap justify-between gap-2">
-          <p class="font-semibold text-ink">${esc(comment.nama)}${comment.parentId ? ' <span class="text-xs font-normal text-slate-500">(balasan)</span>' : ''}</p>
-          <time class="text-xs text-slate-500">${esc(new Date(comment.createdAt).toLocaleString('id-ID'))}</time>
+      <li class="rounded-xl border border-ink/10 bg-slate-50/60 p-4 transition hover:bg-white hover:shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary-dark">${esc((comment.nama || 'A')[0].toUpperCase())}</span>
+            <div>
+              <p class="font-bold text-sm text-ink leading-tight">${esc(comment.nama)}${comment.parentId ? ' <span class="text-xs font-normal text-slate-500">(balasan)</span>' : ''}</p>
+            </div>
+          </div>
+          <time class="text-xs text-slate-500 font-mono">${esc(new Date(comment.createdAt).toLocaleString('id-ID'))}</time>
         </div>
-        <p class="mt-1 text-xs text-slate-500">${esc(comment.judulBerita)}${comment.laporanBaru ? ` · <strong class="text-red-700">${comment.laporanBaru} laporan baru</strong>` : ''}</p>
-        <p class="mt-2 whitespace-pre-wrap wrap-break-word text-sm text-slate-700">${esc(comment.isi)}</p>
-        <p class="mt-2 text-xs font-semibold ${comment.status === 'pending' ? 'text-amber-700' : comment.status === 'approved' ? 'text-green-700' : 'text-red-700'}">Status: ${comment.status === 'pending' ? 'Menunggu persetujuan' : comment.status === 'approved' ? 'Ditampilkan' : 'Ditolak'}</p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          ${comment.status !== 'approved' ? `<button data-moderate="${esc(comment.id)}" data-status="approved" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-green-800 ring-1 ring-green-300 hover:bg-green-50">Setujui &amp; tampilkan</button>` : ''}
-          ${comment.status !== 'rejected' ? `<button data-moderate="${esc(comment.id)}" data-status="rejected" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-50">Tolak</button>` : ''}
-          <button data-delete-comment="${esc(comment.id)}" class="rounded-lg px-3 py-1.5 text-sm font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-50">Hapus permanen</button>
+        <p class="mt-1.5 text-xs text-primary-dark flex items-center gap-1 font-medium">
+          <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
+          ${esc(comment.judulBerita)}${comment.laporanBaru ? ` · <span class="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-bold text-rose-700 ring-1 ring-rose-200">${comment.laporanBaru} laporan</span>` : ''}
+        </p>
+        <div class="mt-2.5 rounded-lg bg-white p-3 ring-1 ring-ink/10">
+          <p class="whitespace-pre-wrap wrap-break-word text-xs sm:text-sm text-slate-700 leading-relaxed">${esc(comment.isi)}</p>
         </div>
-      </li>`).join('') : '<li class="rounded-xl bg-white p-4 text-sm text-slate-500 ring-1 ring-ink/10">Belum ada komentar.</li>';
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${comment.status === 'pending' ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-200' : comment.status === 'approved' ? 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200' : 'bg-rose-100 text-rose-800 ring-1 ring-rose-200'}">
+            ${comment.status === 'pending' ? 'Menunggu persetujuan' : comment.status === 'approved' ? 'Ditampilkan' : 'Ditolak'}
+          </span>
+          <div class="flex flex-wrap items-center gap-2">
+            ${comment.status !== 'approved' ? `<button data-moderate="${esc(comment.id)}" data-status="approved" class="rounded-xl px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-300 hover:bg-emerald-50 transition">Setujui</button>` : ''}
+            ${comment.status !== 'rejected' ? `<button data-moderate="${esc(comment.id)}" data-status="rejected" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-amber-700 ring-1 ring-amber-300 hover:bg-amber-50 transition">Tolak</button>` : ''}
+            <button data-delete-comment="${esc(comment.id)}" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-50 transition">Hapus</button>
+          </div>
+        </div>
+      </li>`).join('') : '<li class="rounded-xl bg-slate-50/70 p-4 text-center text-sm text-slate-500 ring-1 ring-ink/10">Belum ada komentar untuk status ini.</li>';
     if (window.FX) {
       window.FX.reveal($('#laporan-list').children);
       window.FX.reveal($('#komentar-admin-list').children);
@@ -246,14 +274,14 @@
     const data = await api('/api/admin/aktivitas?limit=50');
     const list = $('#activity-list');
     list.innerHTML = data.items.length ? data.items.map((item) => `
-      <tr>
-        <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">${esc(new Date(item.createdAt).toLocaleString('id-ID'))}</td>
-        <td class="px-4 py-3">${esc(item.actor)}</td>
-        <td class="px-4 py-3 font-semibold text-ink">${esc(item.action)}</td>
-        <td class="max-w-xs wrap-break-word px-4 py-3 text-slate-600">${esc(item.detail || '-')}</td>
-        <td class="px-4 py-3"><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${item.outcome === 'berhasil' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${esc(item.outcome)}</span></td>
+      <tr class="hover:bg-slate-50/70 transition">
+        <td class="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-slate-600">${esc(new Date(item.createdAt).toLocaleString('id-ID'))}</td>
+        <td class="px-4 py-3.5"><span class="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">${esc(item.actor)}</span></td>
+        <td class="px-4 py-3.5 font-semibold text-ink text-xs sm:text-sm">${esc(item.action)}</td>
+        <td class="max-w-xs wrap-break-word px-4 py-3.5 text-xs sm:text-sm text-slate-600">${esc(item.detail || '-')}</td>
+        <td class="px-4 py-3.5"><span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${item.outcome === 'berhasil' ? 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200' : 'bg-rose-100 text-rose-800 ring-1 ring-rose-200'}">${esc(item.outcome)}</span></td>
       </tr>`).join('') :
-      '<tr><td colspan="5" class="px-4 py-5 text-center text-slate-500">Belum ada aktivitas admin.</td></tr>';
+      '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Belum ada aktivitas admin.</td></tr>';
     status.textContent = `${data.items.length} aktivitas terbaru dimuat.`;
   }
 
@@ -266,33 +294,53 @@
     }
 
     const width = 720;
-    const height = 250;
-    const padding = { top: 18, right: 16, bottom: 42, left: 42 };
+    const height = 240;
+    const padding = { top: 24, right: 16, bottom: 36, left: 36 };
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
     const maxValue = Math.max(1, ...week.map((day) => Number(day.views)));
     const bandWidth = chartWidth / week.length;
-    const barWidth = Math.min(42, bandWidth * .48);
+    const barWidth = Math.min(36, bandWidth * 0.45);
     const baseline = padding.top + chartHeight;
-    const grid = [0, .5, 1].map((fraction) => {
+
+    const grid = [0, 0.5, 1].map((fraction) => {
       const y = padding.top + chartHeight * (1 - fraction);
       const value = Math.round(maxValue * fraction);
-      return `<g aria-hidden="true"><line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#e4ebf2"/><text x="${padding.left - 9}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${value}</text></g>`;
+      return `<g aria-hidden="true">
+        <line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+        <text x="${padding.left - 8}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10" font-family="sans-serif">${value}</text>
+      </g>`;
     }).join('');
+
     const bars = week.map((day, index) => {
       const value = Number(day.views) || 0;
       const visitors = Number(day.visitors) || 0;
-      const barHeight = value ? Math.max(3, value / maxValue * chartHeight) : 0;
+      const barHeight = value ? Math.max(6, (value / maxValue) * chartHeight) : 0;
       const x = padding.left + bandWidth * index + (bandWidth - barWidth) / 2;
       const y = baseline - barHeight;
       const date = new Date(`${day.date}T00:00:00+07:00`);
       const dateLabel = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
       const detail = `${dateLabel}: ${value} tampilan halaman dan ${visitors} pengunjung unik`;
       const label = date.toLocaleDateString('id-ID', { weekday: 'short' });
-      return `<g class="traffic-bar" tabindex="0" role="img" aria-label="${esc(detail)}" data-traffic-point="${esc(detail)}"><title>${esc(detail)}</title><rect x="${x}" y="${padding.top}" width="${barWidth}" height="${chartHeight}" rx="9" fill="#f1f5f9"/><rect class="traffic-bar-fill" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="9" fill="#1d4ed8"/><text x="${x + barWidth / 2}" y="${height - 17}" text-anchor="middle" fill="#64748b" font-size="11">${esc(label)}</text></g>`;
+
+      // JIKA VALUE 0: Hanya gambar garis penanda halus di baseline (BUKAN balok abu-abu raksasa)
+      // JIKA VALUE > 0: Gambar batang biru dengan gradien dan sudut membulat di atas
+      const barElement = value > 0
+        ? `<rect class="traffic-bar-fill transition-all" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="6" fill="url(#trafficBarGrad)"/>`
+        : `<line x1="${x + 4}" y1="${baseline}" x2="${x + barWidth - 4}" y2="${baseline}" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>`;
+
+      return `
+        <g class="traffic-bar cursor-pointer focus:outline-none" tabindex="0" role="img" aria-label="${esc(detail)}" data-traffic-point="${esc(detail)}">
+          <title>${esc(detail)}</title>
+          <!-- Area hover transparan agar interaksi tetap mudah diakses -->
+          <rect x="${x - 4}" y="${padding.top}" width="${barWidth + 8}" height="${chartHeight}" fill="transparent"/>
+          ${barElement}
+          <text x="${x + barWidth / 2}" y="${height - 12}" text-anchor="middle" fill="${value > 0 ? '#0f172a' : '#94a3b8'}" font-size="11" font-weight="${value > 0 ? '700' : '500'}" font-family="sans-serif">${esc(label)}</text>
+        </g>`;
     });
 
-    root.innerHTML = `<svg class="traffic-bar-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Jumlah tampilan halaman selama tujuh hari terakhir">${grid}<line x1="${padding.left}" y1="${baseline}" x2="${width - padding.right}" y2="${baseline}" stroke="#dbe4ea"/>${bars.join('')}</svg>`;
+    root.innerHTML = `<svg class="traffic-bar-svg w-full h-auto overflow-visible" viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik kunjungan harian"><defs><linearGradient id="trafficBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>${grid}<line x1="${padding.left}" y1="${baseline}" x2="${width - padding.right}" y2="${baseline}" stroke="#cbd5e1" stroke-width="1.5"/>${bars.join('')}</svg>`;
+
     root.querySelectorAll('[data-traffic-point]').forEach((bar) => {
       const showDetail = () => { $('#traffic-chart-detail').textContent = bar.dataset.trafficPoint; };
       bar.addEventListener('mouseenter', showDetail);
@@ -332,12 +380,22 @@
     chart.style.background = total
       ? `conic-gradient(${gradient.join(', ')})`
       : 'conic-gradient(#e2e8f0 0% 100%)';
-    $('#traffic-top-pages').innerHTML = pages.length ? pages.map((item) => `
-      <li class="traffic-page-legend-item">
-        <span class="traffic-page-legend-label"><span class="traffic-page-dot" style="--traffic-page-color:${item.color}" aria-hidden="true"></span><span class="truncate">${esc(item.name)}</span></span>
-        <strong>${item.views.toLocaleString('id-ID')}</strong>
-      </li>`).join('') :
-      '<li class="traffic-page-legend-empty">Belum ada kunjungan pada rentang ini.</li>';
+    $('#traffic-top-pages').innerHTML = pages.length ? pages.map((item) => {
+      const pct = total > 0 ? Math.round((item.views / total) * 100) : 0;
+      return `
+      <li class="group rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 transition hover:border-slate-300 hover:bg-slate-100/70">
+        <div class="flex items-center justify-between text-xs">
+          <span class="flex min-w-0 items-center gap-2.5 font-semibold text-slate-800">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full shadow-xs" style="background-color: ${item.color}"></span>
+            <span class="truncate">${esc(item.name)}</span>
+          </span>
+          <span class="ml-2 shrink-0 font-mono font-bold text-slate-900">${item.views.toLocaleString('id-ID')} <span class="font-semibold text-[11px] text-slate-400">(${pct}%)</span></span>
+        </div>
+        <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80">
+          <div class="h-full rounded-full transition-all duration-500" style="background-color: ${item.color}; width: ${pct}%"></div>
+        </div>
+      </li>`;
+    }).join('') : '<li class="text-xs text-slate-500 py-3 text-center">Belum ada kunjungan pada rentang ini.</li>';
   }
 
   async function loadTraffic() {
@@ -409,17 +467,17 @@
           <span class="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary-dark">${members.length} orang</span>
         </header>
         <ul class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">${members.map((person) => `
-          <li class="flex min-w-0 items-center gap-3 rounded-xl border border-ink/10 bg-white p-3 transition hover:border-primary/40 hover:shadow-sm">
+          <li class="flex min-w-0 items-center gap-3.5 rounded-xl border border-ink/10 bg-white p-3.5 transition hover:border-primary/40 hover:shadow-xs">
             ${person.photo
               ? `<img src="${esc(person.photo)}" alt="" class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-ink/10">`
-              : `<span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary-dark">${esc(person.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase())}</span>`}
+              : `<span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/15 font-display text-sm font-bold tracking-wider text-primary-dark select-none">${esc(person.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase())}</span>`}
             <div class="min-w-0 flex-1">
               <p class="line-clamp-2 text-sm font-bold leading-snug text-ink">${esc(person.name)}</p>
               <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">${esc(person.position)}</p>
             </div>
             <div class="flex shrink-0 flex-col gap-1.5">
-              <button type="button" data-edit-structure="${esc(person.id)}" class="rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary-dark ring-1 ring-primary-dark/25 hover:bg-primary/15">Edit</button>
-              <button type="button" data-delete-structure="${esc(person.id)}" aria-label="Hapus ${esc(person.name)}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 ring-1 ring-red-200 hover:bg-red-50">Hapus</button>
+              <button type="button" data-edit-structure="${esc(person.id)}" class="rounded-xl px-2.5 py-1.5 text-xs font-bold text-primary-dark ring-1 ring-primary-dark/25 transition hover:bg-primary/15">Edit</button>
+              <button type="button" data-delete-structure="${esc(person.id)}" aria-label="Hapus ${esc(person.name)}" class="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-50">Hapus</button>
             </div>
           </li>`).join('') || '<li class="rounded-xl bg-cream p-4 text-sm text-slate-500 sm:col-span-2">Belum ada anggota pada bagian ini.</li>'}</ul>
       </section>`;
@@ -536,18 +594,21 @@
     const data = await api('/api/admin/dokumentasi');
     $('#dokumentasi-total').textContent = '(' + data.total + ')';
     $('#dokumentasi-admin-list').innerHTML = data.items.length ? data.items.map((item) => `
-      <li class="flex min-w-0 items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-ink/10">
+      <li class="admin-card flex min-w-0 items-center gap-3.5 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-ink/10 transition hover:border-primary/40">
         <span class="relative shrink-0">
-          <img src="${esc(item.gambar)}" alt="" class="h-16 w-16 rounded-lg object-cover">
-          ${(1 + (item.galeri || []).length) > 1 ? `<span class="absolute -right-1 -top-1 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-white">${1 + (item.galeri || []).length} foto</span>` : ''}
+          <img src="${esc(item.gambar)}" alt="" class="h-16 w-16 sm:h-18 sm:w-18 rounded-xl object-cover ring-1 ring-ink/10">
+          ${(1 + (item.galeri || []).length) > 1 ? `<span class="absolute -right-1.5 -top-1.5 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">${1 + (item.galeri || []).length} foto</span>` : ''}
         </span>
         <div class="min-w-0 flex-1">
-          <p class="line-clamp-2 text-sm font-semibold text-ink">${esc(item.judul)}</p>
-          <p class="mt-1 text-xs text-slate-500">${esc(item.kategori)} · ${esc(item.tanggal)}</p>
+          <p class="line-clamp-2 text-sm font-bold leading-snug text-ink">${esc(item.judul)}</p>
+          <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">${esc(item.kategori)}</span>
+            <span>${esc(item.tanggal)}</span>
+          </div>
         </div>
-        <button type="button" data-delete-documentation="${esc(item.id)}" aria-label="Hapus dokumentasi: ${esc(item.judul)}" class="shrink-0 rounded-lg px-3 py-1.5 text-sm font-semibold text-red-700 ring-1 ring-red-300 hover:bg-red-50">Hapus</button>
+        <button type="button" data-delete-documentation="${esc(item.id)}" aria-label="Hapus dokumentasi: ${esc(item.judul)}" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-50">Hapus</button>
       </li>`).join('') :
-      '<li class="rounded-xl bg-white p-5 text-sm text-slate-500 ring-1 ring-ink/10 sm:col-span-2">Belum ada foto dokumentasi.</li>';
+      '<li class="rounded-2xl bg-white p-6 text-center text-sm text-slate-500 ring-1 ring-ink/10 shadow-sm sm:col-span-2">Belum ada foto dokumentasi tersimpan.</li>';
     if (window.FX) window.FX.reveal($('#dokumentasi-admin-list').children);
   }
 
@@ -738,8 +799,8 @@
         const selected = item === button;
         item.setAttribute('aria-pressed', String(selected));
         item.className = selected
-          ? 'rounded-lg bg-white px-3 py-2 text-xs font-semibold text-primary-dark shadow-sm'
-          : 'rounded-lg px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-white';
+          ? 'inline-flex h-8 items-center rounded-lg bg-white px-3 text-xs font-bold text-primary-dark shadow-xs'
+          : 'inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-slate-600 hover:bg-white hover:text-ink';
       });
       loadTraffic().catch((error) => {
         $('#traffic-status').textContent = 'Analitik trafik gagal dimuat.';
