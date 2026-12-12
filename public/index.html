@@ -100,7 +100,7 @@
       <p class="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:mt-5 sm:text-lg">Menjaga persatuan, kewaspadaan, dan kehidupan demokrasi yang harmonis di Bumi Reog.</p>
       <form action="/berita.html" method="get" role="search" class="mt-6 max-w-2xl sm:mt-8">
         <label for="beranda-cari" class="mb-2 block text-sm font-semibold text-white">Apa yang Anda cari?</label>
-        <div class="glass-search flex items-center gap-2 rounded-2xl p-2">
+        <div class="solid-search flex items-center gap-2 rounded-2xl p-2">
           <div class="flex min-w-0 flex-1 items-center gap-3 px-3">
             <svg class="h-5 w-5 shrink-0 text-primary-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
             <input id="beranda-cari" name="q" type="search" maxlength="200" placeholder="Cari berita atau informasi..." class="min-h-11 w-full min-w-0 border-0 bg-transparent text-ink outline-none placeholder:text-slate-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark" />
@@ -113,16 +113,17 @@
       </form>
       <div class="mt-6 flex flex-wrap gap-3 sm:mt-8">
         <a href="/berita.html" class="rounded-full bg-white px-6 py-3 text-sm font-bold text-primary-dark shadow-lg transition hover:bg-sky-50">Lihat berita terbaru <span aria-hidden="true">→</span></a>
-        <a href="#profil" class="rounded-full border border-white/45 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20">Tentang Bakesbangpol</a>
+        <a href="#profil" class="rounded-full border border-white/45 bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark">Tentang Bakesbangpol</a>
       </div>
-    </div>
 
-    <!-- Judul berita pada slide aktif + titik navigasi -->
-    <div id="hero-caption" class="absolute bottom-20 right-6 z-10 hidden max-w-xs md:block"></div>
+      <!-- Kartu berita unggulan solid (tampil di mobile & desktop) -->
+      <div id="hero-caption" class="mt-8 hidden max-w-md xl:absolute xl:bottom-8 xl:right-6 xl:z-10 xl:mt-0 xl:w-96"></div>
+    </div>
+    <div class="ponorogo-stripe absolute inset-x-0 bottom-0 z-10" aria-hidden="true"></div>
   </section>
 
   <!-- AKSES CEPAT -->
-  <section class="border-b border-slate-200 bg-sky-50/55 px-6 py-14 sm:py-16" aria-labelledby="akses-cepat-title">
+  <section class="border-b border-slate-200 bg-sky-50 px-6 py-14 sm:py-16" aria-labelledby="akses-cepat-title">
     <div class="mx-auto max-w-7xl">
       <div class="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -132,32 +133,32 @@
         <p class="max-w-md text-sm text-slate-600">Pilih informasi yang Anda perlukan atau gunakan kolom pencarian di atas.</p>
       </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      <a href="/berita.html?q=SAKIP" class="glass-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        <svg class="h-11 w-11 bg-primary/10 p-2 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      <a href="/berita.html?q=SAKIP" class="solid-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <svg class="h-11 w-11 rounded-xl bg-sky-50 p-2.5 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
         <p class="mt-4 font-display text-base font-bold text-ink">SAKIP</p>
         <p class="mt-1 text-sm text-slate-600">Dokumen akuntabilitas kinerja</p>
         <span class="absolute right-5 top-5 text-lg text-primary-dark transition group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true">→</span>
       </a>
-      <a href="/berita.html?q=Laporan+Kinerja" class="glass-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        <svg class="h-11 w-11 bg-primary/10 p-2 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
+      <a href="/berita.html?q=Laporan+Kinerja" class="solid-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <svg class="h-11 w-11 rounded-xl bg-sky-50 p-2.5 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>
         <p class="mt-4 font-display text-base font-bold text-ink">Laporan Kinerja</p>
         <p class="mt-1 text-sm text-slate-600">LKj dan peninjauan kinerja</p>
         <span class="absolute right-5 top-5 text-lg text-primary-dark transition group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true">→</span>
       </a>
-      <a href="#struktur" class="glass-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        <svg class="h-11 w-11 bg-primary/10 p-2 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12H5v4.5M12 12h7v4.5"/></svg>
+      <a href="#struktur" class="solid-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <svg class="h-11 w-11 rounded-xl bg-sky-50 p-2.5 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12M12 12H5v4.5M12 12h7v4.5"/></svg>
         <p class="mt-4 font-display text-base font-bold text-ink">Struktur Organisasi</p>
         <p class="mt-1 text-sm text-slate-600">Pejabat dan staf per bidang</p>
         <span class="absolute right-5 top-5 text-lg text-primary-dark transition group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true">→</span>
       </a>
-      <a href="#kontak" class="glass-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        <svg class="h-11 w-11 bg-primary/10 p-2 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      <a href="#kontak" class="solid-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <svg class="h-11 w-11 rounded-xl bg-sky-50 p-2.5 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
         <p class="mt-4 font-display text-base font-bold text-ink">Kontak</p>
         <p class="mt-1 text-sm text-slate-600">Alamat dan layanan</p>
         <span class="absolute right-5 top-5 text-lg text-primary-dark transition group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true">→</span>
       </a>
-      <a href="/aspirasi.html" class="glass-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        <svg class="h-11 w-11 bg-primary/10 p-2 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/><circle cx="12" cy="7" r="4"/><path d="M12 15v3m-2-1.5h4"/></svg>
+      <a href="/aspirasi.html" class="solid-card group relative flex min-h-44 flex-col rounded-2xl border border-slate-200 border-t-4 border-t-primary-dark bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-t-accent hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <svg class="h-11 w-11 rounded-xl bg-sky-50 p-2.5 text-primary-dark transition group-hover:bg-primary-dark group-hover:text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-1a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v1"/><circle cx="12" cy="7" r="4"/><path d="M12 15v3m-2-1.5h4"/></svg>
         <p class="mt-4 font-display text-base font-bold text-ink">Aspirasi</p>
         <p class="mt-1 text-sm text-slate-600">Panduan pengaduan resmi</p>
         <span class="absolute right-5 top-5 text-lg text-primary-dark transition group-hover:translate-x-1 group-hover:text-accent" aria-hidden="true">→</span>
@@ -167,13 +168,13 @@
   </section>
 
   <!-- PROFIL -->
-  <section id="profil" class="overflow-hidden py-20">
+  <section id="profil" class="overflow-hidden bg-cream py-20">
     <div class="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-[1.05fr_0.95fr]">
       <div class="relative">
-        <div class="absolute -left-8 -top-8 h-40 w-40 rounded-full bg-primary/30" aria-hidden="true"></div>
-        <img src="/assets/img/kantor.jpg" alt="Kantor Bakesbangpol Kabupaten Ponorogo" loading="lazy" decoding="async" class="relative h-80 w-full rounded-2xl object-cover shadow-xl shadow-ink/10 sm:h-[26rem]" onerror="this.removeAttribute('src')" />
+        <div class="absolute -left-8 -top-8 h-40 w-40 rounded-full bg-sky-200" aria-hidden="true"></div>
+        <img src="/assets/img/kantor.jpg" alt="Kantor Bakesbangpol Kabupaten Ponorogo" loading="lazy" decoding="async" data-clear-broken-src class="relative h-80 w-full rounded-2xl object-cover shadow-xl sm:h-[26rem]" />
         <div class="absolute -bottom-5 right-4 max-w-xs rounded-xl bg-ink px-5 py-4 text-white shadow-xl sm:right-8">
-          <p class="text-xs font-semibold uppercase tracking-[0.15em] text-primary">Pemerintah Kabupaten Ponorogo</p>
+          <p class="text-xs font-semibold uppercase tracking-[0.15em] text-sky-300">Pemerintah Kabupaten Ponorogo</p>
           <p class="mt-1 font-display text-lg font-bold">Merawat persatuan dalam keberagaman</p>
         </div>
       </div>
@@ -183,18 +184,18 @@
         <p class="mt-5 leading-relaxed text-slate-700">Badan Kesatuan Bangsa dan Politik (Bakesbangpol) Kabupaten Ponorogo adalah perangkat daerah yang menyelenggarakan urusan pemerintahan bidang kesatuan bangsa dan politik. Bersama Sekretariat dan tiga bidang, Bakesbangpol mengelola urusan yang mendukung kehidupan kebangsaan dan politik daerah.</p>
         <p class="mt-4 leading-relaxed text-slate-700">Susunan organisasi berpedoman pada Peraturan Bupati Ponorogo Nomor 12 Tahun 2023. Kenali ruang lingkup kerja dan dokumentasi kegiatan kami melalui halaman ini.</p>
         <div class="mt-7 grid gap-3 sm:grid-cols-3">
-          <article class="rounded-xl border border-slate-200/80 bg-white/85 p-4 shadow-sm">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 text-primary-dark" aria-hidden="true">01</span>
+          <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 text-xs font-bold text-primary-dark" aria-hidden="true">01</span>
             <h3 class="mt-3 text-sm font-bold text-ink">Wawasan kebangsaan</h3>
             <p class="mt-1 text-xs leading-relaxed text-slate-600">Ideologi, persatuan, dan ketahanan sosial budaya.</p>
           </article>
-          <article class="rounded-xl border border-slate-200/80 bg-white/85 p-4 shadow-sm">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 text-primary-dark" aria-hidden="true">02</span>
+          <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 text-xs font-bold text-primary-dark" aria-hidden="true">02</span>
             <h3 class="mt-3 text-sm font-bold text-ink">Politik dan ormas</h3>
             <p class="mt-1 text-xs leading-relaxed text-slate-600">Politik dalam negeri dan organisasi kemasyarakatan.</p>
           </article>
-          <article class="rounded-xl border border-slate-200/80 bg-white/85 p-4 shadow-sm">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 text-primary-dark" aria-hidden="true">03</span>
+          <article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-100 text-xs font-bold text-primary-dark" aria-hidden="true">03</span>
             <h3 class="mt-3 text-sm font-bold text-ink">Kewaspadaan</h3>
             <p class="mt-1 text-xs leading-relaxed text-slate-600">Kewaspadaan nasional dan penanganan konflik.</p>
           </article>
@@ -227,7 +228,7 @@
   </section>
 
   <!-- BERITA TERBARU -->
-  <section id="berita" class="bg-sky-50/60 py-16 sm:py-20">
+  <section id="berita" class="bg-sky-50 py-16 sm:py-20">
     <div class="mx-auto max-w-7xl px-5 sm:px-6">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -239,7 +240,8 @@
       </div>
       <div id="berita-tabs" class="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Kategori berita"></div>
       <div id="berita-list" class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
-        <p class="text-slate-500">Memuat berita...</p>
+        <div aria-hidden="true" class="news-card news-card__featured flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white lg:col-span-2"><div class="news-card__media skeleton-block min-h-48 w-full"></div><div class="news-card__body p-5"><div class="skeleton-block h-3 w-28 rounded-full"></div><div class="skeleton-block mt-3 h-6 w-4/5 rounded-lg"></div><div class="skeleton-block mt-3 h-4 w-full rounded"></div><div class="skeleton-block mt-2 h-4 w-2/3 rounded"></div></div></div>
+        <div aria-hidden="true" class="news-card flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white"><div class="news-card__media skeleton-block min-h-44 w-full"></div><div class="news-card__body p-5"><div class="skeleton-block h-3 w-24 rounded-full"></div><div class="skeleton-block mt-3 h-5 w-5/6 rounded-lg"></div><div class="skeleton-block mt-3 h-3.5 w-full rounded"></div></div></div>
       </div>
     </div>
   </section>
@@ -257,7 +259,10 @@
       </div>
       <div id="dokumentasi-tabs" class="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Filter dokumentasi"></div>
       <div id="dokumentasi-list" class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-live="polite" aria-busy="true">
-        <p class="col-span-full rounded-xl bg-white p-8 text-center text-slate-600">Memuat dokumentasi...</p>
+        <div aria-hidden="true" class="overflow-hidden rounded-xl border border-slate-200 bg-white"><div class="skeleton-block aspect-[4/3] w-full"></div><div class="p-4"><div class="skeleton-block h-3 w-24 rounded-full"></div><div class="skeleton-block mt-2.5 h-4 w-4/5 rounded"></div></div></div>
+        <div aria-hidden="true" class="overflow-hidden rounded-xl border border-slate-200 bg-white"><div class="skeleton-block aspect-[4/3] w-full"></div><div class="p-4"><div class="skeleton-block h-3 w-24 rounded-full"></div><div class="skeleton-block mt-2.5 h-4 w-3/4 rounded"></div></div></div>
+        <div aria-hidden="true" class="hidden overflow-hidden rounded-xl border border-slate-200 bg-white lg:block"><div class="skeleton-block aspect-[4/3] w-full"></div><div class="p-4"><div class="skeleton-block h-3 w-24 rounded-full"></div><div class="skeleton-block mt-2.5 h-4 w-4/5 rounded"></div></div></div>
+        <div aria-hidden="true" class="hidden overflow-hidden rounded-xl border border-slate-200 bg-white xl:block"><div class="skeleton-block aspect-[4/3] w-full"></div><div class="p-4"><div class="skeleton-block h-3 w-24 rounded-full"></div><div class="skeleton-block mt-2.5 h-4 w-3/4 rounded"></div></div></div>
       </div>
       <button id="dokumentasi-more" type="button" hidden class="mx-auto mt-8 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none">Muat dokumentasi lainnya</button>
     </div>
@@ -271,44 +276,44 @@
 
       <div class="mt-10 grid gap-6 md:grid-cols-2">
 
-        <article id="bidang-sekretariat" class="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-6 pl-8 transition hover:-translate-y-1 hover:bg-white/10 target:ring-2 target:ring-primary">
+        <article id="bidang-sekretariat" class="group relative overflow-hidden rounded-xl border border-[#234b6b] bg-[#183b56] p-6 pl-8 transition hover:-translate-y-1 hover:bg-[#1e4666] target:ring-2 target:ring-primary">
           <span class="absolute inset-y-0 left-0 w-1.5 origin-top scale-y-50 bg-primary transition-transform duration-300 group-hover:scale-y-100"></span>
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-ink">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#214d6e] text-sky-300 transition group-hover:bg-primary group-hover:text-ink">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>
           </span>
           <h3 class="mt-4 text-xl font-bold text-white">Sekretariat</h3>
           <p class="mt-3 leading-relaxed text-white/80">Mengelola administrasi umum, kepegawaian, keuangan, perencanaan, dan pelaporan kinerja badan.</p>
-          <a href="/berita.html?kategori=Sekretariat" class="mt-4 inline-block text-sm font-semibold text-primary transition hover:translate-x-1 hover:text-white">Berita bidang ini</a>
+          <a href="/berita.html?kategori=Sekretariat" class="mt-4 inline-block text-sm font-semibold text-sky-300 transition hover:translate-x-1 hover:text-white">Berita bidang ini →</a>
         </article>
 
-        <article id="bidang-ideologi" class="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-6 pl-8 transition hover:-translate-y-1 hover:bg-white/10 target:ring-2 target:ring-primary">
+        <article id="bidang-ideologi" class="group relative overflow-hidden rounded-xl border border-[#234b6b] bg-[#183b56] p-6 pl-8 transition hover:-translate-y-1 hover:bg-[#1e4666] target:ring-2 target:ring-primary">
           <span class="absolute inset-y-0 left-0 w-1.5 origin-top scale-y-50 bg-primary transition-transform duration-300 group-hover:scale-y-100"></span>
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-ink">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#214d6e] text-sky-300 transition group-hover:bg-primary group-hover:text-ink">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>
           </span>
           <h3 class="mt-4 text-xl font-bold text-white">Ideologi, Wawasan Kebangsaan dan Ketahanan Ekonomi, Sosial, Budaya, Agama</h3>
           <p class="mt-3 leading-relaxed text-white/80">Pembinaan ideologi Pancasila, wawasan kebangsaan, serta ketahanan di bidang ekonomi, sosial, budaya, dan agama.</p>
-          <a href="/berita.html?kategori=Ideologi%20%26%20Wawasan%20Kebangsaan" class="mt-4 inline-block text-sm font-semibold text-primary transition hover:translate-x-1 hover:text-white">Berita bidang ini</a>
+          <a href="/berita.html?kategori=Ideologi%20%26%20Wawasan%20Kebangsaan" class="mt-4 inline-block text-sm font-semibold text-sky-300 transition hover:translate-x-1 hover:text-white">Berita bidang ini →</a>
         </article>
 
-        <article id="bidang-politik" class="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-6 pl-8 transition hover:-translate-y-1 hover:bg-white/10 target:ring-2 target:ring-primary">
+        <article id="bidang-politik" class="group relative overflow-hidden rounded-xl border border-[#234b6b] bg-[#183b56] p-6 pl-8 transition hover:-translate-y-1 hover:bg-[#1e4666] target:ring-2 target:ring-primary">
           <span class="absolute inset-y-0 left-0 w-1.5 origin-top scale-y-50 bg-primary transition-transform duration-300 group-hover:scale-y-100"></span>
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-ink">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#214d6e] text-sky-300 transition group-hover:bg-primary group-hover:text-ink">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M18 14.2c2 .7 3.5 2.5 3.5 5.8"/></svg>
           </span>
           <h3 class="mt-4 text-xl font-bold text-white">Politik Dalam Negeri dan Organisasi Kemasyarakatan</h3>
           <p class="mt-3 leading-relaxed text-white/80">Fasilitasi kehidupan demokrasi dan politik daerah, serta pembinaan dan pengawasan organisasi kemasyarakatan.</p>
-          <a href="/berita.html?kategori=Politik%20Dalam%20Negeri%20%26%20Ormas" class="mt-4 inline-block text-sm font-semibold text-primary transition hover:translate-x-1 hover:text-white">Berita bidang ini</a>
+          <a href="/berita.html?kategori=Politik%20Dalam%20Negeri%20%26%20Ormas" class="mt-4 inline-block text-sm font-semibold text-sky-300 transition hover:translate-x-1 hover:text-white">Berita bidang ini →</a>
         </article>
 
-        <article id="bidang-kewaspadaan" class="group relative overflow-hidden rounded-xl border border-white/10 bg-white/5 p-6 pl-8 transition hover:-translate-y-1 hover:bg-white/10 target:ring-2 target:ring-primary">
+        <article id="bidang-kewaspadaan" class="group relative overflow-hidden rounded-xl border border-[#234b6b] bg-[#183b56] p-6 pl-8 transition hover:-translate-y-1 hover:bg-[#1e4666] target:ring-2 target:ring-primary">
           <span class="absolute inset-y-0 left-0 w-1.5 origin-top scale-y-50 bg-primary transition-transform duration-300 group-hover:scale-y-100"></span>
-          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/15 text-primary transition group-hover:bg-primary group-hover:text-ink">
+          <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#214d6e] text-sky-300 transition group-hover:bg-primary group-hover:text-ink">
             <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
           </span>
           <h3 class="mt-4 text-xl font-bold text-white">Kewaspadaan Nasional dan Penanganan Konflik</h3>
           <p class="mt-3 leading-relaxed text-white/80">Deteksi dini kerawanan sosial dan ancaman daerah, pemantauan orang asing dan tenaga kerja asing, serta penanganan konflik sosial.</p>
-          <a href="/berita.html?kategori=Kewaspadaan%20Nasional" class="mt-4 inline-block text-sm font-semibold text-primary transition hover:translate-x-1 hover:text-white">Berita bidang ini</a>
+          <a href="/berita.html?kategori=Kewaspadaan%20Nasional" class="mt-4 inline-block text-sm font-semibold text-sky-300 transition hover:translate-x-1 hover:text-white">Berita bidang ini →</a>
         </article>
 
       </div>
@@ -316,149 +321,62 @@
   </section>
 
   <!-- STRUKTUR -->
-  <section id="struktur" class="py-20">
-    <div class="mx-auto max-w-7xl px-6">
-      <h2 class="text-3xl font-bold text-ink md:text-4xl">Struktur organisasi</h2>
-      <p class="mt-2 text-slate-600">Berdasarkan Peraturan Bupati Ponorogo Nomor 12 Tahun 2023.</p>
-
-      <div class="mt-10 flex flex-col items-center">
-        <div class="w-full max-w-sm rounded-xl bg-ink p-6 text-center text-white">
-          <div class="mx-auto h-20 w-20 rounded-full bg-primary/30"></div>
-          <p class="mt-4 text-sm text-primary-dark">Kepala Badan</p>
-          <p class="mt-1 font-semibold">Dra. Besse Tenrisampeang, M.Si.</p>
-        </div>
-        <div class="h-8 w-px bg-primary-dark" aria-hidden="true"></div>
+  <section id="struktur" class="bg-cream py-20" aria-live="polite">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="section-eyebrow">Mengenal organisasi</p>
+        <h2 class="section-heading mt-2 text-ink">Struktur organisasi</h2>
+        <p class="mt-3 leading-relaxed text-slate-600">Berdasarkan Peraturan Bupati Ponorogo Nomor 12 Tahun 2023. Susunan anggota dan foto diperbarui melalui panel admin.</p>
       </div>
-
-      <div class="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
-
-        <article class="rounded-xl bg-white p-5 ring-1 ring-ink/10">
-          <div class="rounded-lg bg-primary p-4 text-ink">
-            <p class="text-sm font-semibold">Sekretaris</p>
-            <p class="mt-3 font-semibold">Bambang Windusancoyo, S.Sos.</p>
-          </div>
-          <details class="mt-4">
-            <summary class="cursor-pointer text-sm font-semibold text-accent">Lihat staf Sekretariat (7)</summary>
-            <ul class="mt-3 space-y-3">
-              <li><p class="text-sm font-semibold text-ink">Rini Listyowati, S.H.</p><p class="text-sm text-slate-500">Perencana Ahli Muda</p></li>
-              <li><p class="text-sm font-semibold text-ink">Lestari Dewi Utami, S.H.</p><p class="text-sm text-slate-500">Analis Keuangan Pemerintah Pusat &amp; Daerah Ahli Muda</p></li>
-              <li><p class="text-sm font-semibold text-ink">Lilik Mariyani, S.Sos.</p><p class="text-sm text-slate-500">Penelaah Teknis Kebijakan</p></li>
-              <li><p class="text-sm font-semibold text-ink">Mailani Sa&#x27;adah, S.E.I.</p><p class="text-sm text-slate-500">Arsiparis Ahli Pertama</p></li>
-              <li><p class="text-sm font-semibold text-ink">Nidia Sukmawati Rahardi, S.Ak.</p><p class="text-sm text-slate-500">Pengolah Data dan Informasi</p></li>
-              <li><p class="text-sm font-semibold text-ink">Sumono</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-              <li><p class="text-sm font-semibold text-ink">Sumarni</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-            </ul>
-          </details>
-          <div class="mt-4 border-t border-ink/10 pt-4">
-            <p class="text-sm font-semibold text-primary-dark">Kasubbag Umum dan Kepegawaian</p>
-            <details class="mt-2">
-              <summary class="cursor-pointer text-sm font-semibold text-accent">Lihat staf (5)</summary>
-              <ul class="mt-3 space-y-3">
-              <li><p class="text-sm font-semibold text-ink">Dadang Praminto</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-              <li><p class="text-sm font-semibold text-ink">Suparman</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-              <li><p class="text-sm font-semibold text-ink">Suyatno</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-              <li><p class="text-sm font-semibold text-ink">Sarwono</p><p class="text-sm text-slate-500">Operator Layanan Operasional</p></li>
-              <li><p class="text-sm font-semibold text-ink">Affan Abror Ubaidillah</p><p class="text-sm text-slate-500">Operator Layanan Operasional</p></li>
-              </ul>
-            </details>
-          </div>
-        </article>
-        <article class="rounded-xl bg-white p-5 ring-1 ring-ink/10">
-          <div class="rounded-lg bg-ink p-4 text-white">
-            <p class="text-sm text-primary-dark">Kepala Bidang</p>
-            <p class="mt-1 text-sm text-white/80">Politik Dalam Negeri dan Organisasi Kemasyarakatan</p>
-            <p class="mt-3 font-semibold">Jajak Aris Pambudi, S.STP., M.Si.</p>
-          </div>
-          <details class="mt-4">
-            <summary class="cursor-pointer text-sm font-semibold text-accent">Lihat staf (5)</summary>
-            <ul class="mt-3 space-y-3">
-              <li><p class="text-sm font-semibold text-ink">Suswaningsih, S.Sos., M.Si.</p><p class="text-sm text-slate-500">Analis Kebijakan Ahli Muda</p></li>
-              <li><p class="text-sm font-semibold text-ink">Endi Budijanto, S.Sos.</p><p class="text-sm text-slate-500">Analis Kebijakan Ahli Muda</p></li>
-              <li><p class="text-sm font-semibold text-ink">Ermadi Soeryantoro, S.Sos.</p><p class="text-sm text-slate-500">Penelaah Teknis Kebijakan</p></li>
-              <li><p class="text-sm font-semibold text-ink">Wildana Al Faruqi, S.IAN.</p><p class="text-sm text-slate-500">Penelaah Teknis Kebijakan</p></li>
-              <li><p class="text-sm font-semibold text-ink">Imam Wiyono, S.Pd.</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-            </ul>
-          </details>
-        </article>
-        <article class="rounded-xl bg-white p-5 ring-1 ring-ink/10">
-          <div class="rounded-lg bg-ink p-4 text-white">
-            <p class="text-sm text-primary-dark">Kepala Bidang</p>
-            <p class="mt-1 text-sm text-white/80">Kewaspadaan Nasional dan Penanganan Konflik</p>
-            <p class="mt-3 font-semibold">Wimphi Christianto, S.STP.</p>
-          </div>
-          <details class="mt-4">
-            <summary class="cursor-pointer text-sm font-semibold text-accent">Lihat staf (4)</summary>
-            <ul class="mt-3 space-y-3">
-              <li><p class="text-sm font-semibold text-ink">Anies Triana, S.Sos., M.Si.</p><p class="text-sm text-slate-500">Analis Kebijakan Ahli Muda</p></li>
-              <li><p class="text-sm font-semibold text-ink">Heru Gatut Saputro</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-              <li><p class="text-sm font-semibold text-ink">Sunarti</p><p class="text-sm text-slate-500">Pengolah Data dan Informasi</p></li>
-              <li><p class="text-sm font-semibold text-ink">Aditya Khoirul Anam, A.Md.</p><p class="text-sm text-slate-500">Pranata Komputer Terampil</p></li>
-            </ul>
-          </details>
-        </article>
-        <article class="rounded-xl bg-white p-5 ring-1 ring-ink/10">
-          <div class="rounded-lg bg-ink p-4 text-white">
-            <p class="text-sm text-primary-dark">Kepala Bidang</p>
-            <p class="mt-1 text-sm text-white/80">Ideologi, Wawasan Kebangsaan dan Ketahanan Ekonomi, Sosial, Budaya, Agama</p>
-            <p class="mt-3 font-semibold">Bambang Hermawan, S.E.</p>
-          </div>
-          <details class="mt-4">
-            <summary class="cursor-pointer text-sm font-semibold text-accent">Lihat staf (4)</summary>
-            <ul class="mt-3 space-y-3">
-              <li><p class="text-sm font-semibold text-ink">Rizqi Azhar Irwansyah, S.E., M.M.</p><p class="text-sm text-slate-500">Analis Kebijakan Ahli Muda</p></li>
-              <li><p class="text-sm font-semibold text-ink">Angga Chrisdana, S.Sos.</p><p class="text-sm text-slate-500">Penelaah Teknis Kebijakan</p></li>
-              <li><p class="text-sm font-semibold text-ink">Rudi Kristanto</p><p class="text-sm text-slate-500">Pengadministrasi Perkantoran</p></li>
-              <li><p class="text-sm font-semibold text-ink">Sepvina Dwi Santoso, A.Md.Kom.</p><p class="text-sm text-slate-500">Pranata Komputer Terampil</p></li>
-            </ul>
-          </details>
-        </article>
+      <div class="mt-10 rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
+        Memuat susunan struktur organisasi...
       </div>
     </div>
   </section>
 
   <!-- ASPIRASI DAN PENGADUAN -->
-  <section id="aspirasi" class="overflow-hidden bg-sky-50/70 py-16 sm:py-20" aria-labelledby="aspirasi-title">
+  <section id="aspirasi" class="overflow-hidden bg-sky-50 py-16 sm:py-20" aria-labelledby="aspirasi-title">
     <div class="mx-auto max-w-7xl px-5 sm:px-6">
       <div class="grid gap-8 lg:grid-cols-2 lg:items-stretch lg:gap-10">
-        <div class="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl shadow-ink/10 sm:p-9 lg:p-10">
-          <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[32px] border-primary/10" aria-hidden="true"></div>
+        <div class="relative overflow-hidden rounded-3xl bg-ink p-6 text-white shadow-xl sm:p-9 lg:p-10">
+          <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[32px] border-[#193d5a]" aria-hidden="true"></div>
           <div class="relative">
-            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-sky-200">
+            <span class="inline-flex items-center gap-2 rounded-full border border-[#2b587d] bg-[#193d5a] px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-sky-200">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg>
               Ruang partisipasi publik
             </span>
             <h2 id="aspirasi-title" class="mt-5 max-w-xl text-3xl font-bold leading-tight sm:text-4xl">Aspirasi dan pengaduan</h2>
-            <p class="mt-4 max-w-xl leading-relaxed text-white/75">Sampaikan aspirasi atau pengaduan melalui kanal resmi agar dapat diterima dan ditindaklanjuti oleh instansi yang berwenang.</p>
+            <p class="mt-4 max-w-xl leading-relaxed text-white/80">Sampaikan aspirasi atau pengaduan melalui kanal resmi agar dapat diterima dan ditindaklanjuti oleh instansi yang berwenang.</p>
 
-            <div class="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200/20 bg-amber-100/10 p-4">
-              <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18.5A1.7 1.7 0 0 0 3.3 21h17.4a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
-              <p class="text-sm leading-relaxed text-white/85">Formulir pengaduan langsung belum tersedia di situs ini. Komentar pada berita bukan pengganti pengaduan resmi.</p>
+            <div class="mt-6 flex items-start gap-3 rounded-2xl border border-[#2b587d] bg-[#193d5a] p-4">
+              <svg class="mt-0.5 h-5 w-5 shrink-0 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 1.8 18.5A1.7 1.7 0 0 0 3.3 21h17.4a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+              <p class="text-sm leading-relaxed text-white/90">Formulir pengaduan langsung belum tersedia di situs ini. Komentar pada berita bukan pengganti pengaduan resmi.</p>
             </div>
 
             <div class="mt-7 flex flex-wrap gap-3">
-              <a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-ink shadow-lg shadow-black/10 transition hover:bg-sky-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+              <a href="https://www.lapor.go.id/" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-ink shadow-md transition hover:bg-sky-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                 Laporkan melalui SP4N-LAPOR!
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
               </a>
-              <a href="/aspirasi.html" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Panduan lengkap</a>
+              <a href="/aspirasi.html" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#2b587d] bg-[#193d5a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#224d70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Panduan lengkap</a>
             </div>
           </div>
         </div>
 
-        <div class="rounded-3xl border border-ink/10 bg-white p-6 shadow-sm sm:p-8 lg:p-9">
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:p-9">
           <p class="section-eyebrow">Agar laporan mudah ditindaklanjuti</p>
           <h3 class="mt-2 text-2xl font-bold leading-tight text-ink">Sampaikan dengan jelas dan aman</h3>
           <ol class="mt-6 space-y-5">
             <li class="flex gap-4">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary-dark">01</span>
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sm font-bold text-primary-dark">01</span>
               <div><p class="font-semibold text-ink">Ceritakan secara faktual</p><p class="mt-1 text-sm leading-relaxed text-slate-600">Jelaskan kejadian, waktu, lokasi, dan instansi terkait.</p></div>
             </li>
             <li class="flex gap-4">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary-dark">02</span>
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sm font-bold text-primary-dark">02</span>
               <div><p class="font-semibold text-ink">Pilih instansi yang sesuai</p><p class="mt-1 text-sm leading-relaxed text-slate-600">Kirim melalui kanal resmi dan tentukan kategori serta instansi tujuan dengan tepat.</p></div>
             </li>
             <li class="flex gap-4">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-sm font-bold text-primary-dark">03</span>
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sm font-bold text-primary-dark">03</span>
               <div><p class="font-semibold text-ink">Lindungi data pribadi</p><p class="mt-1 text-sm leading-relaxed text-slate-600">Jangan membagikan kata sandi, nomor identitas, atau data pribadi orang lain di ruang publik.</p></div>
             </li>
           </ol>
@@ -494,68 +412,6 @@
 
   <script src="/js/layout.js"></script>
   <script src="/js/home.js"></script>
-    <script>
-    (async function () {
-      const wrap = document.getElementById('hero-slides');
-      const cap = document.getElementById('hero-caption');
-      try {
-        const d = await fetch('/api/berita?limit=10').then((r) => r.json());
-        const slides = d.items.filter((b) => b.gambar).slice(0, 5);
-        if (!slides.length) return; // tidak ada foto: pakai kipas CSS
-
-        const { esc } = window.BK;
-        wrap.innerHTML = slides.map((b, i) =>
-          `<img ${i === 0 ? `src="${esc(b.gambar)}" fetchpriority="high"` : `data-src="${esc(b.gambar)}"`} alt="" width="1920" height="1080" sizes="100vw" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === 0 ? 'opacity-100' : 'opacity-0'}">`
-        ).join('');
-        const imgs = wrap.querySelectorAll('img');
-        const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let cur = 0, timer;
-        cap.innerHTML = `
-          <p class="text-sm text-white/70">Berita terbaru</p>
-          <a data-slide-link class="mt-1 block font-display text-base font-bold leading-snug text-white hover:text-primary"></a>
-          ${slides.length > 1 ? `<div class="mt-3 flex gap-2" role="group" aria-label="Pilih berita unggulan">
-            ${slides.map((_, i) => `<button type="button" data-i="${i}" aria-label="Slide ${i + 1} dari ${slides.length}" class="h-2 rounded-full transition-all ${i === cur ? 'w-6 bg-primary' : 'w-2 bg-white/50 hover:bg-white'}"></button>`).join('')}
-          </div>` : ''}`;
-
-        function go(i) {
-          const previous = cur;
-          cur = i;
-          if (!imgs[cur].src && imgs[cur].dataset.src) {
-            imgs[cur].src = imgs[cur].dataset.src;
-            delete imgs[cur].dataset.src;
-          }
-          imgs[previous].classList.replace('opacity-100', 'opacity-0');
-          imgs[cur].classList.replace('opacity-0', 'opacity-100');
-          const slide = slides[cur];
-          const link = cap.querySelector('[data-slide-link]');
-          link.href = '/berita-detail.html?id=' + encodeURIComponent(slide.id);
-          link.textContent = slide.judul;
-          cap.querySelectorAll('[data-i]').forEach((button, index) => {
-            button.classList.toggle('w-6', index === cur);
-            button.classList.toggle('bg-primary', index === cur);
-            button.classList.toggle('w-2', index !== cur);
-            button.classList.toggle('bg-white/50', index !== cur);
-            if (index === cur) button.setAttribute('aria-current', 'true');
-            else button.removeAttribute('aria-current');
-          });
-        }
-
-        function startSlideshow() {
-          clearInterval(timer);
-          if (slides.length > 1 && !reduceMotion) timer = setInterval(() => go((cur + 1) % slides.length), 5000);
-        }
-
-        cap.addEventListener('click', (event) => {
-          const button = event.target.closest('[data-i]');
-          if (!button) return;
-          go(Number(button.dataset.i));
-          startSlideshow();
-        });
-
-        go(0);
-        startSlideshow();
-      } catch (e) { console.error('Slideshow gagal:', e); } 
-    })();
-  </script>
+  <script src="/js/hero-slider.js"></script>
 </body>
 </html>

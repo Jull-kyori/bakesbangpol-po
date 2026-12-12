@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "db:migrate": "node scripts/migrate.js",
+    "admin:manage": "node scripts/create-admin.js",
     "db:import": "node scripts/import-json.js",
     "css": "tailwindcss -i ./src/input.css -o ./public/css/output.css --minify",
     "dev:css": "tailwindcss -i ./src/input.css -o ./public/css/output.css --watch"
@@ -13,7 +14,8 @@
   "dependencies": {
     "express": "^4.21.0",
     "multer": "^2.0.0",
-    "mysql2": "^3.26.1"
+    "mysql2": "^3.26.1",
+    "nodemailer": "^10.6.6"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.0.0",

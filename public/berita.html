@@ -71,9 +71,9 @@
       <div id="chips" class="flex flex-wrap gap-2"></div>
       <div class="flex flex-wrap gap-2">
         <label for="q" class="sr-only">Cari berita</label>
-        <input id="q" type="search" placeholder="Cari berita" class="w-full rounded-full border border-ink/20 bg-white px-5 py-2 text-sm md:w-72" />
-        <button class="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white hover:bg-accent">Cari</button>
-        <button id="reset-filter" type="button" class="hidden rounded-full px-5 py-2 text-sm font-semibold text-primary-dark ring-1 ring-primary-dark/30 hover:bg-primary/15">Hapus filter</button>
+        <input id="q" type="search" placeholder="Cari berita..." class="w-full rounded-full border border-slate-300 bg-white px-5 py-2 text-sm shadow-xs focus:border-primary-dark focus:outline-none md:w-72" />
+        <button class="rounded-full bg-primary-dark px-5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-accent">Cari</button>
+        <button id="reset-filter" type="button" class="hidden rounded-full bg-white px-5 py-2 text-sm font-semibold text-primary-dark ring-1 ring-slate-300 hover:bg-sky-50">Hapus filter</button>
       </div>
     </form>
 
@@ -84,78 +84,6 @@
 
   <footer id="site-footer"></footer>
   <script src="/js/layout.js"></script>
-  <script>
-    (async function () {
-      const { esc, cardBerita } = window.BK;
-      const params = new URLSearchParams(location.search);
-      const state = { kategori: params.get('kategori') || '', q: params.get('q') || '', page: parseInt(params.get('page'), 10) || 1 };
-      const searchInput = document.getElementById('q');
-      const resetButton = document.getElementById('reset-filter');
-      searchInput.value = state.q;
-
-      function syncResetButton() {
-        resetButton.classList.toggle('hidden', !(state.kategori || state.q || searchInput.value.trim()));
-      }
-
-      syncResetButton();
-
-      const kategori = await fetch('/api/kategori').then((r) => r.json()).catch(() => []);
-      const chips = document.getElementById('chips');
-      chips.innerHTML = ['', ...kategori].map((k) =>
-        `<button type="button" data-k="${esc(k)}" aria-pressed="${k === state.kategori}" class="rounded-full px-4 py-2 text-sm font-semibold ${k === state.kategori ? 'bg-primary text-ink' : 'bg-white text-ink ring-1 ring-ink/15 hover:ring-primary'}">${esc(k || 'Semua')}</button>`
-      ).join('');
-      chips.addEventListener('click', (e) => {
-        const b = e.target.closest('button'); if (!b) return;
-        state.kategori = b.dataset.k; state.page = 1; go();
-      });
-      searchInput.addEventListener('input', syncResetButton);
-      resetButton.addEventListener('click', () => {
-        state.kategori = '';
-        state.q = '';
-        state.page = 1;
-        searchInput.value = '';
-        syncResetButton();
-        go();
-      });
-      document.getElementById('filter').addEventListener('submit', (e) => {
-        e.preventDefault(); state.q = searchInput.value.trim(); state.page = 1; go();
-      });
-      function go() {
-        const p = new URLSearchParams();
-        if (state.kategori) p.set('kategori', state.kategori);
-        if (state.q) p.set('q', state.q);
-        if (state.page > 1) p.set('page', state.page);
-        const query = p.toString();
-        if (query) location.href = location.pathname + '?' + query;
-        else if (location.search) location.href = location.pathname;
-        else history.replaceState(null, '', location.pathname);
-      }
-
-      const p = new URLSearchParams({ limit: 9, page: state.page });
-      if (state.kategori) p.set('kategori', state.kategori);
-      if (state.q) p.set('q', state.q);
-      const list = document.getElementById('list');
-      try {
-        const d = await fetch('/api/berita?' + p).then((r) => r.json());
-        document.getElementById('info').textContent = d.total + ' berita ditemukan';
-        if (!d.items.length) {
-          list.innerHTML = '<p class="col-span-full rounded-xl bg-white p-8 text-center text-slate-600">Tidak ada berita yang cocok. Coba kata kunci atau kategori lain.</p>';
-        } else {
-          list.innerHTML = d.items.map((b) => cardBerita(b)).join('');
-        }
-        const pager = document.getElementById('pager');
-        if (d.pages > 1) {
-          let h = '';
-          for (let i = 1; i <= d.pages; i++) {
-            h += `<button data-p="${i}" class="h-10 w-10 rounded-full text-sm font-semibold ${i === d.page ? 'bg-primary text-ink' : 'bg-white ring-1 ring-ink/15 hover:ring-primary'}" ${i === d.page ? 'aria-current="page"' : ''}>${i}</button>`;
-          }
-          pager.innerHTML = h;
-          pager.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.page = +b.dataset.p; go(); } });
-        }
-      } catch {
-        list.innerHTML = '<p class="col-span-full rounded-xl bg-white p-8 text-center text-slate-600">Berita belum bisa dimuat. Muat ulang halaman ini beberapa saat lagi.</p>';
-      }
-    })();
-  </script>
+  <script src="/js/berita-page.js"></script>
 </body>
 </html>

@@ -8,6 +8,14 @@
   --color-ink: #123047;
   --color-cream: #f4f9fc;
   --font-display: "Inter", "Segoe UI", Arial, sans-serif;
+  --radius: .5rem;
+  --radius-xs: .375rem;
+  --radius-sm: .625rem;
+  --radius-md: .875rem;
+  --radius-lg: 1.125rem;
+  --radius-xl: 1.5rem;
+  --radius-2xl: 1.875rem;
+  --radius-3xl: 2.25rem;
 }
 
 @layer base {
@@ -49,51 +57,38 @@
     radial-gradient(60% 80% at 82% 118%, rgb(21 128 61 / .4), transparent 70%);
 }
 
-.glass-header {
+.solid-header {
   border-bottom: 1px solid rgb(255 255 255 / .16);
-  background: rgb(18 48 71 / .82);
+  background: #123047;
   box-shadow: 0 10px 35px rgb(4 22 36 / .14);
-  -webkit-backdrop-filter: saturate(160%) blur(18px);
-  backdrop-filter: saturate(160%) blur(18px);
   transition:
     background-color var(--motion-normal) var(--motion-ease),
     border-color var(--motion-normal) var(--motion-ease),
-    box-shadow var(--motion-normal) var(--motion-ease),
-    backdrop-filter var(--motion-normal) var(--motion-ease);
+    box-shadow var(--motion-normal) var(--motion-ease);
 }
-.glass-header--overlay {
+.solid-header--overlay {
   border-bottom-color: transparent;
   background: transparent;
   box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
-.glass-header--overlay.is-scrolled {
+.solid-header--overlay.is-scrolled {
   border-bottom-color: rgb(255 255 255 / .16);
-  background: rgb(18 48 71 / .78);
+  background: #123047;
   box-shadow: 0 10px 35px rgb(4 22 36 / .14);
-  -webkit-backdrop-filter: saturate(160%) blur(18px);
-  backdrop-filter: saturate(160%) blur(18px);
 }
-.glass-panel {
+.solid-panel {
   border: 1px solid rgb(255 255 255 / .18);
-  background: rgb(18 48 71 / .88);
-  -webkit-backdrop-filter: saturate(160%) blur(22px);
-  backdrop-filter: saturate(160%) blur(22px);
+  background: #123047;
 }
-.glass-search {
-  border: 1px solid rgb(255 255 255 / .58);
-  background: rgb(255 255 255 / .84);
-  box-shadow: 0 18px 55px rgb(4 22 36 / .2), inset 0 1px 0 rgb(255 255 255 / .9);
-  -webkit-backdrop-filter: saturate(170%) blur(18px);
-  backdrop-filter: saturate(170%) blur(18px);
+.solid-search {
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 12px 30px rgb(4 22 36 / .16);
 }
-.glass-card {
-  border-color: rgb(255 255 255 / .86);
-  background: linear-gradient(145deg, rgb(255 255 255 / .88), rgb(239 248 253 / .7));
-  box-shadow: 0 12px 30px rgb(18 48 71 / .09), inset 0 1px 0 rgb(255 255 255 / .95);
-  -webkit-backdrop-filter: saturate(155%) blur(14px);
-  backdrop-filter: saturate(155%) blur(14px);
+.solid-card {
+  border-color: #e2e8f0;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(18 48 71 / .08);
   transition:
     background var(--motion-normal) var(--motion-ease),
     border-color var(--motion-normal) var(--motion-ease),
@@ -134,6 +129,33 @@
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 750;
   line-height: 1.12;
+}
+.ponorogo-stripe {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #075985 0% 44%,
+    #0ea5e9 44% 72%,
+    #15803d 72% 92%,
+    #d97706 92% 100%
+  );
+}
+@keyframes hero-slide-timer {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.hero-slide-progress {
+  transform-origin: left center;
+  animation: hero-slide-timer 5s linear forwards;
+}
+@keyframes skeleton-solid-pulse {
+  0%, 100% { background-color: #e2e8f0; }
+  50% { background-color: #f1f5f9; }
+}
+.skeleton-block {
+  background-color: #e2e8f0;
+  animation: skeleton-solid-pulse 1.5s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -216,17 +238,13 @@ html { scroll-padding-top: 5rem; } /* anchor tidak tertutup menu yang menempel *
   }
   .admin-page .admin-header {
     border-color: rgb(255 255 255 / .2);
-    background: rgb(18 48 71 / .76);
-    box-shadow: 0 16px 38px rgb(18 48 71 / .16), inset 0 1px 0 rgb(255 255 255 / .12);
-    -webkit-backdrop-filter: saturate(155%) blur(22px);
-    backdrop-filter: saturate(155%) blur(22px);
+    background: #123047;
+    box-shadow: 0 12px 30px rgb(18 48 71 / .16);
   }
   .admin-page .admin-sidebar-panel {
     border-color: rgb(255 255 255 / .18);
-    background: rgb(18 48 71 / .82);
-    box-shadow: 0 18px 48px rgb(18 48 71 / .2), inset 0 1px 0 rgb(255 255 255 / .1);
-    -webkit-backdrop-filter: saturate(160%) blur(24px);
-    backdrop-filter: saturate(160%) blur(24px);
+    background: #123047;
+    box-shadow: 0 18px 48px rgb(18 48 71 / .2);
   }
   #admin-sidebar-nav a {
     display: flex;
@@ -274,22 +292,61 @@ html { scroll-padding-top: 5rem; } /* anchor tidak tertutup menu yang menempel *
     flex-direction: column;
     justify-content: space-between;
     gap: 1.25rem;
-    border: 1px solid rgb(255 255 255 / .6);
+    border: 1px solid #e2e8f0;
     border-radius: 1.5rem;
-    background: rgb(255 255 255 / .58);
+    background: #ffffff;
     padding: 1.5rem;
-    box-shadow: 0 16px 38px rgb(18 48 71 / .09), inset 0 1px 0 rgb(255 255 255 / .8);
-    -webkit-backdrop-filter: saturate(155%) blur(20px);
-    backdrop-filter: saturate(155%) blur(20px);
+    box-shadow: 0 12px 30px rgb(18 48 71 / .09);
   }
   .admin-welcome-link {
     align-self: flex-start;
     border: 1px solid rgb(18 48 71 / .14);
-    background: rgb(255 255 255 / .58);
+    background: #ffffff;
     color: var(--color-primary-dark);
-    box-shadow: 0 4px 14px rgb(18 48 71 / .06), inset 0 1px 0 rgb(255 255 255 / .85);
+    box-shadow: 0 4px 14px rgb(18 48 71 / .06);
   }
-  .admin-welcome-link:hover { background: rgb(255 255 255 / .82); }
+  .admin-welcome-link:hover { background: #f0f9ff; border-color: #7dd3fc; }
+  .admin-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border-radius: .75rem;
+    background-color: #0284c7;
+    padding: .625rem 1.25rem;
+    color: #ffffff;
+    font-size: .875rem;
+    font-weight: 700;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / .08);
+    transition: background-color var(--motion-fast) var(--motion-ease-standard),
+                box-shadow var(--motion-fast) var(--motion-ease-standard),
+                transform var(--motion-fast) var(--motion-ease-standard);
+  }
+  .admin-btn-primary:hover:not(:disabled) {
+    background-color: #0369a1;
+    box-shadow: 0 4px 12px rgb(2 132 199 / .22);
+  }
+  .admin-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: .75rem;
+    background-color: #ffffff;
+    padding: .625rem 1.15rem;
+    color: #334155;
+    font-size: .875rem;
+    font-weight: 600;
+    transition: background-color var(--motion-fast) var(--motion-ease-standard),
+                border-color var(--motion-fast) var(--motion-ease-standard),
+                color var(--motion-fast) var(--motion-ease-standard);
+  }
+  .admin-btn-secondary:hover:not(:disabled) {
+    border-color: #94a3b8;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
   .admin-page .admin-card {
     border: 1px solid #e2e8f0;
     border-radius: 1rem;
@@ -297,17 +354,18 @@ html { scroll-padding-top: 5rem; } /* anchor tidak tertutup menu yang menempel *
     box-shadow: 0 1px 3px 0 rgb(0 0 0 / .05), 0 1px 2px -1px rgb(0 0 0 / .05);
   }
   .admin-page #struktur-admin-list > section {
-    border: 1px solid rgb(255 255 255 / .95);
-    box-shadow: 0 12px 30px rgb(18 48 71 / .075), inset 0 1px 0 rgb(255 255 255 / .9);
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px 0 rgb(0 0 0 / .05);
   }
   .admin-page #list > li,
   .admin-page #dokumentasi-admin-list > li,
   .admin-page #laporan-list > li,
   .admin-page #komentar-admin-list > li,
   .admin-page #struktur-admin-list > section li {
-    border: 1px solid rgb(255 255 255 / .95);
-    background: linear-gradient(145deg, rgb(255 255 255 / .94), rgb(245 250 253 / .88));
-    box-shadow: 0 6px 18px rgb(18 48 71 / .055);
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / .04);
     transition:
       border-color var(--motion-fast) var(--motion-ease-standard),
       box-shadow var(--motion-normal) var(--motion-ease),
@@ -318,14 +376,14 @@ html { scroll-padding-top: 5rem; } /* anchor tidak tertutup menu yang menempel *
   .admin-page #laporan-list > li:hover,
   .admin-page #komentar-admin-list > li:hover,
   .admin-page #struktur-admin-list > section li:hover {
-    border-color: rgb(14 165 233 / .38);
-    box-shadow: 0 12px 24px rgb(18 48 71 / .09);
-    transform: translateY(-2px);
+    border-color: #7dd3fc;
+    box-shadow: 0 8px 20px rgb(18 48 71 / .07);
+    transform: translateY(-1px);
   }
-  .admin-page #activity-list { background: rgb(255 255 255 / .8); }
-  .admin-page #aktivitas thead { background: linear-gradient(90deg, #eaf5fb, #eff8f4); }
+  .admin-page #activity-list { background: #ffffff; }
+  .admin-page #aktivitas thead { background: #f8fafc; }
   .admin-page #aktivitas tbody tr { transition: background-color var(--motion-fast) var(--motion-ease-standard); }
-  .admin-page #aktivitas tbody tr:hover { background-color: rgb(14 165 233 / .06); }
+  .admin-page #aktivitas tbody tr:hover { background-color: #f0f9ff; }
   .admin-page input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   .admin-page textarea,
   .admin-page select,
@@ -361,27 +419,47 @@ html { scroll-padding-top: 5rem; } /* anchor tidak tertutup menu yang menempel *
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    border-radius: 1rem;
-    border: 2px dashed rgb(18 48 71 / .18);
-    background: linear-gradient(145deg, rgb(255 255 255 / .8), rgb(241 248 253 / .6));
-    padding: 1.25rem 1rem;
+    border-radius: .875rem;
+    border: 2px dashed #cbd5e1;
+    background: #f8fafc;
+    padding: 1.15rem 1rem;
     text-align: center;
     cursor: pointer;
     transition: all var(--motion-fast) var(--motion-ease-standard);
   }
   .admin-upload-zone:hover,
   .admin-upload-zone:focus-within {
-    border-color: var(--color-primary);
-    background: rgb(255 255 255 / .95);
-    box-shadow: 0 4px 14px rgb(14 165 233 / .08);
+    border-color: #0284c7;
+    background: #f0f9ff;
+    box-shadow: 0 0 0 3px rgb(2 132 199 / .12);
+  }
+  .admin-upload-zone.is-dragover {
+    border-color: #0284c7;
+    border-style: solid;
+    background: #e0f2fe;
+    box-shadow: 0 0 0 4px rgb(2 132 199 / .18);
+    transform: translateY(-1px);
+  }
+  .admin-confirm-dialog {
+    margin: auto;
+    width: min(92vw, 26rem);
+    border: 1px solid #cbd5e1;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    padding: 0;
+    color: #0f172a;
+    box-shadow: 0 24px 60px rgb(4 22 36 / .28);
+  }
+  .admin-confirm-dialog::backdrop {
+    background: rgb(18 48 71 / .65);
   }
   .admin-page #aktivitas .overflow-x-auto {
-    border: 1px solid rgb(18 48 71 / .07);
-    background: rgb(248 251 253 / .78);
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
   }
-  .admin-page .bg-sky-50 { background: linear-gradient(135deg, #eff9ff, #e7f4fb); }
-  .admin-page .bg-emerald-50 { background: linear-gradient(135deg, #effcf5, #e5f7ed); }
-  .admin-page .bg-slate-100 { background-color: rgb(237 244 248 / .9); }
+  .admin-page .bg-sky-50 { background: #f0f9ff; }
+  .admin-page .bg-emerald-50 { background: #ecfdf5; }
+  .admin-page .bg-slate-100 { background-color: #f1f5f9; }
   .traffic-dashboard {
     display: flex;
     flex-direction: column;
@@ -702,21 +780,21 @@ html { scroll-padding-top: 5rem; } /* anchor tidak tertutup menu yang menempel *
     min-height: 3.25rem;
     align-items: center;
     gap: .75rem;
-    border: 1px solid rgb(18 48 71 / .17);
+    border: 1px solid #cbd5e1;
     border-radius: .75rem;
-    background: rgb(248 250 252 / .72);
+    background: #f8fafc;
     padding: .75rem .9rem;
     transition: border-color var(--motion-fast) var(--motion-ease-standard), box-shadow var(--motion-fast) var(--motion-ease-standard), background-color var(--motion-fast) var(--motion-ease-standard);
   }
   .login-field:focus-within {
     border-color: var(--color-primary-dark);
-    background: white;
+    background: #ffffff;
     box-shadow: 0 0 0 3px rgb(14 165 233 / .14);
   }
   .login-loading-card {
-    border: 1px solid rgb(255 255 255 / .8);
-    background: linear-gradient(145deg, rgb(255 255 255 / .98), rgb(239 248 253 / .96));
-    box-shadow: 0 24px 70px rgb(4 22 36 / .24), inset 0 1px 0 white;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    box-shadow: 0 24px 70px rgb(4 22 36 / .24);
     animation: login-card-enter 360ms var(--motion-ease) both;
   }
   .login-progress-track {
@@ -762,7 +840,7 @@ html { scroll-padding-top: 5rem; } /* anchor tidak tertutup menu yang menempel *
 
 @media (max-width: 1023px) {
   .admin-page .admin-header {
-    background: rgb(18 48 71 / .84);
+    background: #123047;
   }
 }
 
@@ -861,108 +939,109 @@ html.a11y-links a:not([class*="no-underline"]) {
 
 @media (max-width: 767px) {
   .home-hero { min-height: 82svh; }
-  @media (max-width: 1023px) {
-    body.admin-page {
-      width: 100%;
-      overflow-x: clip;
-    }
-    body.admin-page .admin-header {
-      inset: 0 0 auto;
-      width: 100%;
-      height: 4rem;
-      overflow: visible;
-    }
-    body.admin-page .admin-sidebar-panel {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: min(19rem, 84vw);
-      height: 100dvh;
-      padding: 1.25rem 1rem;
-      transform: translateX(-100%);
-    }
-    body.admin-page .admin-sidebar-panel:not(.-translate-x-full) {
-      transform: translateX(0);
-    }
-    body.admin-page #admin-sidebar-nav a {
-      padding-inline: .75rem;
-    }
-    body.admin-page main {
-      width: 100%;
-      max-width: 56rem;
-      margin-inline: auto;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.25rem;
-      padding: 5rem 1rem 2rem;
-    }
-    body.admin-page main > section,
-    body.admin-page main > .admin-welcome {
-      min-width: 0;
-      grid-column: 1 / -1;
-    }
-    body.admin-page section[id] {
-      width: 100%;
-      max-width: 56rem;
-      margin-inline: auto;
-      padding-inline: 1rem;
-      scroll-margin-top: 5rem;
-    }
-    body.admin-page #form,
-    body.admin-page #struktur-form,
-    body.admin-page #dokumentasi-form,
-    body.admin-page #pengaturan > div,
-    body.admin-page #trafik > div,
-    body.admin-page #aktivitas > div {
-      min-width: 0;
-      padding: 1rem;
-    }
-    body.admin-page #list > li,
-    body.admin-page #dokumentasi-admin-list > li {
-      flex-wrap: wrap;
-    }
-    body.admin-page #list > li > div,
-    body.admin-page #dokumentasi-admin-list > li > div {
-      min-width: calc(100% - 5rem);
-    }
-    body.admin-page #trafik .flex.rounded-xl[role="group"] {
-      max-width: 100%;
-    }
-    body.admin-page #trafik [data-traffic-days] {
-      padding-inline: .55rem;
-    }
-    body.admin-page #struktur-admin-list > section ul {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    body.admin-page #struktur-admin-list > section li {
-      min-width: 0;
-    }
-    body.admin-page #site-settings-form fieldset {
-      min-width: 0;
-    }
-    body.admin-page #moderasi > .mt-5 {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.5rem;
-    }
-  }
-
-  @media (min-width: 640px) and (max-width: 1023px) {
-    body.admin-page main,
-    body.admin-page section[id] {
-      padding-inline: 1.5rem;
-    }
-    body.admin-page #form,
-    body.admin-page #struktur-form,
-    body.admin-page #dokumentasi-form,
-    body.admin-page #pengaturan > div,
-    body.admin-page #trafik > div,
-    body.admin-page #aktivitas > div {
-      padding: 1.5rem;
-    }
-    body.admin-page #struktur-admin-list > section ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
   #aksesibilitas-widget,
   #faq-widget { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 1023px) {
+  body.admin-page {
+    width: 100%;
+    overflow-x: clip;
+  }
+  body.admin-page .admin-header {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 4rem;
+    overflow: visible;
+  }
+  body.admin-page .admin-sidebar-panel {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(19rem, 84vw);
+    height: 100dvh;
+    padding: 1.25rem 1rem;
+    transform: translateX(-100%);
+  }
+  body.admin-page .admin-sidebar-panel:not(.-translate-x-full) {
+    transform: translateX(0);
+  }
+  body.admin-page #admin-sidebar-nav a {
+    padding-inline: .75rem;
+  }
+  body.admin-page main {
+    width: 100%;
+    max-width: 56rem;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 5rem 1rem 2rem;
+  }
+  body.admin-page main > section,
+  body.admin-page main > .admin-welcome {
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+  body.admin-page section[id] {
+    width: 100%;
+    max-width: 56rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    scroll-margin-top: 5rem;
+  }
+  body.admin-page #form,
+  body.admin-page #struktur-form,
+  body.admin-page #dokumentasi-form,
+  body.admin-page #pengaturan > div,
+  body.admin-page #trafik > div,
+  body.admin-page #aktivitas > div {
+    min-width: 0;
+    padding: 1.15rem;
+  }
+  body.admin-page #list > li,
+  body.admin-page #dokumentasi-admin-list > li {
+    flex-wrap: wrap;
+  }
+  body.admin-page #list > li > div,
+  body.admin-page #dokumentasi-admin-list > li > div {
+    min-width: calc(100% - 5rem);
+  }
+  body.admin-page #trafik .flex.rounded-xl[role="group"] {
+    max-width: 100%;
+  }
+  body.admin-page #trafik [data-traffic-days] {
+    padding-inline: .55rem;
+  }
+  body.admin-page #struktur-admin-list > section ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.admin-page #struktur-admin-list > section li {
+    min-width: 0;
+  }
+  body.admin-page #site-settings-form fieldset {
+    min-width: 0;
+  }
+  body.admin-page #moderasi > .mt-5 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  body.admin-page main,
+  body.admin-page section[id] {
+    padding-inline: 1.5rem;
+  }
+  body.admin-page #form,
+  body.admin-page #struktur-form,
+  body.admin-page #dokumentasi-form,
+  body.admin-page #pengaturan > div,
+  body.admin-page #trafik > div,
+  body.admin-page #aktivitas > div {
+    padding: 1.5rem;
+  }
+  body.admin-page #struktur-admin-list > section ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 1024px) {

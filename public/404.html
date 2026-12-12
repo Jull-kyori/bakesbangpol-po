@@ -8,11 +8,39 @@
   <link rel="icon" type="image/png" href="/assets/img/logo.png" />
   <link rel="stylesheet" href="/css/output.css" />
 </head>
-<body class="flex min-h-screen items-center justify-center bg-cream px-6 text-center text-slate-800">
-  <main>
-    <h1 class="text-4xl font-bold text-ink">Halaman tidak ditemukan</h1>
-    <p class="mt-3 text-slate-600">Alamat yang kamu buka tidak ada atau sudah dipindahkan.</p>
-    <a href="/" class="mt-6 inline-block rounded-full bg-primary px-6 py-3 font-semibold text-ink hover:bg-accent hover:text-white">Ke beranda</a>
+<body class="public-site flex min-h-screen flex-col justify-between bg-cream text-slate-800 antialiased">
+  <header id="site-header" data-variant="solid"></header>
+
+  <main class="mx-auto flex w-full max-w-2xl flex-1 items-center px-5 py-14 sm:px-6">
+    <div class="w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-lg">
+      <div class="ponorogo-stripe" aria-hidden="true"></div>
+      <div class="p-7 text-center sm:p-10">
+        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-100 text-primary-dark ring-1 ring-sky-200">
+          <span class="font-display text-2xl font-extrabold">404</span>
+        </div>
+        <p class="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-primary-dark">Halaman tidak ditemukan</p>
+        <h1 class="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">Tautan tidak tersedia atau telah dipindahkan</h1>
+        <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-600">Mohon periksa kembali alamat halaman yang Anda tuju, atau gunakan pencarian di bawah ini untuk menemukan berita dan informasi Bakesbangpol Kabupaten Ponorogo.</p>
+
+        <form action="/berita.html" method="get" role="search" class="mx-auto mt-6 flex max-w-md items-center gap-2 rounded-2xl border border-slate-300 bg-slate-50 p-1.5 focus-within:border-primary-dark focus-within:bg-white">
+          <label for="q404" class="sr-only">Cari berita</label>
+          <input id="q404" name="q" type="search" maxlength="200" placeholder="Cari berita atau kegiatan..." class="min-h-10 flex-1 border-0 bg-transparent px-3 text-sm text-ink outline-none placeholder:text-slate-500" />
+          <button type="submit" class="rounded-xl bg-primary-dark px-4 py-2 text-xs font-bold text-white transition hover:bg-accent">Cari</button>
+        </form>
+
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <a href="/" class="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-primary-dark">
+            <span aria-hidden="true">&larr;</span> Kembali ke Beranda
+          </a>
+          <a href="/berita.html" class="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-sky-300 hover:bg-sky-50">
+            Lihat Daftar Berita
+          </a>
+        </div>
+      </div>
+    </div>
   </main>
+
+  <footer id="site-footer"></footer>
+  <script src="/js/layout.js"></script>
 </body>
 </html>

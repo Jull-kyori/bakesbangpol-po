@@ -36,9 +36,15 @@
         </a>
         <p class="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-primary-dark sm:text-sm">Area terbatas</p>
         <h2 id="welcome-title" class="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink sm:mt-2 sm:text-3xl">Selamat datang</h2>
-        <p class="mt-1.5 text-sm leading-relaxed text-slate-600 sm:mt-2 sm:text-base">Masuk menggunakan password admin untuk melanjutkan.</p>
+        <p class="mt-1.5 text-sm leading-relaxed text-slate-600 sm:mt-2 sm:text-base">Masuk dengan username dan password, lalu verifikasi kode OTP yang dikirim ke email terdaftar.</p>
 
         <form id="form" class="mt-5 space-y-4 sm:mt-6">
+          <div>
+            <label for="username" class="text-sm font-semibold text-ink">Nama pengguna</label>
+            <div class="login-field mt-2">
+              <input id="username" name="username" type="text" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" autocomplete="username" placeholder="Nama pengguna admin" class="min-w-0 flex-1 border-0 bg-transparent text-sm text-ink outline-none placeholder:text-slate-400 focus-visible:outline-none" />
+            </div>
+          </div>
           <div>
             <label for="password" class="text-sm font-semibold text-ink">Password</label>
             <div class="login-field mt-2">
@@ -49,12 +55,31 @@
               </button>
             </div>
           </div>
-
           <p id="error" class="hidden rounded-lg bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 ring-1 ring-red-200" role="alert"></p>
           <button id="login-submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary-dark px-4 py-3 font-semibold text-white shadow-md transition hover:bg-accent disabled:cursor-wait disabled:opacity-80">
             <svg id="login-spinner" class="hidden h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path fill="currentColor" d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-            <span id="login-submit-label">Masuk ke panel admin</span>
+            <span id="login-submit-label">Kirim kode OTP ke email</span>
           </button>
+        </form>
+
+        <form id="otp-form" class="mt-5 hidden space-y-4 sm:mt-6" autocomplete="off">
+          <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm leading-relaxed text-slate-700">
+            Kode OTP 6 digit telah dikirim ke <strong id="otp-email-hint" class="text-ink"></strong>. Kode berlaku <span id="otp-timer" class="font-bold text-primary-dark">5:00</span> dan hanya dapat dipakai sekali.
+          </div>
+          <div>
+            <label for="otp-code" class="text-sm font-semibold text-ink">Kode OTP</label>
+            <div class="login-field mt-2">
+              <input id="otp-code" name="code" type="text" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="6 digit" class="min-w-0 flex-1 border-0 bg-transparent text-lg font-bold tracking-[0.4em] text-ink outline-none placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus-visible:outline-none" />
+            </div>
+          </div>
+          <p id="otp-error" class="hidden rounded-lg bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-700 ring-1 ring-red-200" role="alert"></p>
+          <button id="otp-submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary-dark px-4 py-3 font-semibold text-white shadow-md transition hover:bg-accent disabled:cursor-wait disabled:opacity-80">
+            <span id="otp-submit-label">Verifikasi &amp; masuk</span>
+          </button>
+          <div class="flex items-center justify-between gap-3 text-sm">
+            <button id="otp-resend" type="button" class="font-semibold text-primary-dark hover:text-accent disabled:cursor-not-allowed disabled:text-slate-400">Kirim ulang kode</button>
+            <button id="otp-back" type="button" class="font-semibold text-slate-500 hover:text-slate-800">&larr; Ganti akun</button>
+          </div>
         </form>
 
         <p class="mt-4 text-center text-xs text-slate-500 sm:text-sm">Lupa password? Hubungi administrator sistem.</p>
@@ -63,7 +88,7 @@
     </section>
   </main>
 
-  <div id="login-loading" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/45 px-5 opacity-0 backdrop-blur-md transition-opacity duration-300" role="status" aria-live="polite" aria-hidden="true">
+  <div id="login-loading" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/75 px-5 opacity-0 transition-opacity duration-300" role="status" aria-live="polite" aria-hidden="true">
     <div class="login-loading-card w-full max-w-sm rounded-2xl p-7 text-center sm:p-8">
       <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700" aria-hidden="true">
         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
@@ -76,57 +101,6 @@
     </div>
   </div>
 
-  <script>
-    const submitButton = document.getElementById('login-submit');
-    const submitLabel = document.getElementById('login-submit-label');
-    const spinner = document.getElementById('login-spinner');
-    const loading = document.getElementById('login-loading');
-    const passwordInput = document.getElementById('password');
-    const passwordToggle = document.getElementById('password-toggle');
-
-    document.querySelectorAll('[data-login-year]').forEach((element) => {
-      element.textContent = new Date().getFullYear();
-    });
-
-    passwordToggle.addEventListener('click', () => {
-      const visible = passwordInput.type === 'password';
-      passwordInput.type = visible ? 'text' : 'password';
-      passwordToggle.setAttribute('aria-pressed', String(visible));
-      passwordToggle.setAttribute('aria-label', visible ? 'Sembunyikan password' : 'Tampilkan password');
-      passwordInput.focus();
-    });
-
-    document.getElementById('form').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const error = document.getElementById('error');
-      error.classList.add('hidden');
-      submitButton.disabled = true;
-      submitLabel.textContent = 'Memeriksa kredensial...';
-      spinner.classList.remove('hidden');
-      try {
-        const response = await fetch('/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            password: passwordInput.value
-          })
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Gagal masuk.');
-        loading.classList.remove('hidden');
-        loading.classList.add('flex');
-        loading.setAttribute('aria-hidden', 'false');
-        requestAnimationFrame(() => loading.classList.remove('opacity-0'));
-        submitLabel.textContent = 'Berhasil';
-        setTimeout(() => { location.href = '/admin/'; }, 900);
-      } catch (exception) {
-        error.textContent = exception.message;
-        error.classList.remove('hidden');
-        submitButton.disabled = false;
-        submitLabel.textContent = 'Masuk ke panel admin';
-        spinner.classList.add('hidden');
-      }
-    });
-  </script>
+  <script src="/admin/login.js"></script>
 </body>
 </html>

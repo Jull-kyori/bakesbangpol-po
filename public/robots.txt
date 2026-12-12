@@ -1,8 +1,6 @@
 # Robots.txt untuk Website Bakesbangpol Kabupaten Ponorogo
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /admin
 Disallow: /api/
 Disallow: /api
 

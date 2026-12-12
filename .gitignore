@@ -1,5 +1,15 @@
 node_modules
 .env
+.env.*
+!.env.example
+
+# Backup database and application logs
+backups/
+backup/
+*.sql.gz
+*.dump
+*.log
+
 data/komentar.json
 data/site-settings.json
 data/site-settings.json.tmp

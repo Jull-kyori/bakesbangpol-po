@@ -1,6 +1,6 @@
 /* Khusus beranda: tab berita per kategori dan angka yang menghitung naik. */
 (function () {
-  const { esc, cardBerita } = window.BK;
+  const { esc, cardBerita, skeletonCards } = window.BK;
   const $ = (s) => document.querySelector(s);
   const fmt = (n, dec) => Number(n).toLocaleString('id-ID', { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 });
   const onFx = (fn) => window.FX ? fn(window.FX) : window.addEventListener('fx:ready', () => fn(window.FX), { once: true });
@@ -35,9 +35,6 @@
     watchCount(num);
   }
 
-  // Pejabat dan staf dihitung dari struktur di halaman (5 pejabat + semua staf yang tercantum)
-  const jumlahStaf = document.querySelectorAll('#struktur li').length;
-  setStat('#stat-pegawai', jumlahStaf ? jumlahStaf + 5 : null);
   document.querySelectorAll('#angka [data-count]').forEach((el) => {
     if (!el.closest('#stat-pegawai, #stat-berita, #stat-dokumentasi')) watchCount(el);
   });
@@ -49,6 +46,7 @@
 
   async function loadBerita(kat) {
     box.setAttribute('aria-busy', 'true');
+    if (skeletonCards) box.innerHTML = skeletonCards(4, true);
     try {
       const p = new URLSearchParams({ limit: 6 });
       if (kat) p.set('kategori', kat);
@@ -67,7 +65,7 @@
 
   function renderTabs(daftar, aktif) {
     tabs.innerHTML = ['', ...daftar].map((k) =>
-      `<button type="button" role="tab" data-k="${esc(k)}" aria-selected="${k === aktif}" class="rounded-full px-4 py-2 text-sm font-semibold transition ${k === aktif ? 'bg-primary text-ink' : 'bg-cream text-ink ring-1 ring-ink/15 hover:ring-primary'}">${esc(k || 'Semua')}</button>`
+      `<button type="button" role="tab" data-k="${esc(k)}" aria-selected="${k === aktif}" class="rounded-full px-4 py-2 text-sm font-semibold transition ${k === aktif ? 'bg-primary-dark text-white shadow-xs' : 'bg-white text-ink ring-1 ring-slate-200 hover:bg-sky-100 hover:ring-sky-300'}">${esc(k || 'Semua')}</button>`
     ).join('');
   }
 
@@ -103,7 +101,7 @@
 
   function renderDocumentationTabs(categories, active) {
     dokumentasiTabs.innerHTML = ['', ...categories].map((category) =>
-      `<button type="button" role="tab" data-k="${esc(category)}" aria-selected="${category === active}" class="rounded-full px-4 py-2 text-sm font-semibold transition ${category === active ? 'bg-ink text-white' : 'bg-white text-ink ring-1 ring-ink/15 hover:ring-primary'}">${esc(category || 'Semua')}</button>`
+      `<button type="button" role="tab" data-k="${esc(category)}" aria-selected="${category === active}" class="rounded-full px-4 py-2 text-sm font-semibold transition ${category === active ? 'bg-ink text-white shadow-xs' : 'bg-white text-ink ring-1 ring-slate-200 hover:bg-sky-50 hover:ring-sky-300'}">${esc(category || 'Semua')}</button>`
     ).join('');
   }
 
@@ -111,19 +109,19 @@
     if (!append) documentationRecords.clear();
     items.forEach((item) => documentationRecords.set(item.id, item));
     const markup = items.length ? items.map((item) => `
-      <button type="button" data-documentation-id="${esc(item.id)}" aria-label="Lihat dokumentasi: ${esc(item.judul)}" class="group overflow-hidden rounded-xl bg-white text-left shadow-sm ring-1 ring-ink/10 transition hover:-translate-y-1 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none motion-reduce:transition-none">
-        <span class="relative block aspect-[4/3] overflow-hidden bg-primary/15">
+      <button type="button" data-documentation-id="${esc(item.id)}" aria-label="Lihat dokumentasi: ${esc(item.judul)}" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transform-none motion-reduce:transition-none">
+        <span class="relative block aspect-[4/3] overflow-hidden bg-sky-100">
           <img src="${esc(item.gambar)}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover transition duration-500 group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none">
-          <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink">${esc(item.kategori)}</span>
-          ${(1 + (item.galeri || []).length) > 1 ? `<span class="absolute right-3 top-3 rounded-full bg-ink/85 px-3 py-1 text-xs font-semibold text-white">${1 + (item.galeri || []).length} foto</span>` : ''}
-          <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-ink shadow-lg transition group-hover:bg-accent group-hover:text-white" aria-hidden="true">↗</span>
+          <span class="absolute left-3 top-3 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-ink shadow-xs">${esc(item.kategori)}</span>
+          ${(1 + (item.galeri || []).length) > 1 ? `<span class="absolute right-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white shadow-xs">${1 + (item.galeri || []).length} foto</span>` : ''}
+          <span class="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-primary-dark text-white shadow-lg transition group-hover:bg-accent" aria-hidden="true">↗</span>
         </span>
         <span class="block p-4">
           <span class="block text-xs font-semibold text-slate-500">${esc(window.BK.tanggal(item.tanggal))}</span>
-          <span class="mt-1 block line-clamp-2 font-bold leading-snug text-ink group-hover:text-accent">${esc(item.judul)}</span>
+          <span class="mt-1 block line-clamp-2 font-bold leading-snug text-ink group-hover:text-primary-dark">${esc(item.judul)}</span>
         </span>
       </button>`).join('') :
-      '<p class="col-span-full rounded-xl bg-white p-8 text-center text-slate-600">Belum ada dokumentasi untuk kategori ini.</p>';
+      '<p class="col-span-full rounded-xl border border-slate-200 bg-white p-8 text-center text-slate-600">Belum ada dokumentasi untuk kategori ini.</p>';
     if (append) dokumentasiList.insertAdjacentHTML('beforeend', markup);
     else dokumentasiList.innerHTML = markup;
     if (items.length) {
@@ -239,20 +237,20 @@
 
   function memberCard(member, featured) {
     const photo = member.photo
-      ? `<img src="${esc(member.photo)}" alt="Foto ${esc(member.name)}" loading="lazy" decoding="async" class="${featured ? 'h-24 w-24' : 'h-16 w-16'} shrink-0 rounded-2xl object-cover ring-2 ring-white/80">`
-      : `<span class="flex ${featured ? 'h-24 w-24 text-2xl' : 'h-16 w-16 text-lg'} shrink-0 items-center justify-center rounded-2xl bg-primary/20 font-bold text-primary-dark ring-2 ring-white/80" aria-label="Foto belum tersedia">${esc(initials(member.name))}</span>`;
-    return `<article class="flex min-w-0 items-center gap-4 rounded-2xl border border-ink/10 bg-white p-3 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${featured ? 'sm:p-5' : ''}">
+      ? `<img src="${esc(member.photo)}" alt="Foto ${esc(member.name)}" loading="lazy" decoding="async" class="${featured ? 'h-24 w-24' : 'h-14 w-14'} shrink-0 rounded-2xl object-cover ring-2 ring-slate-100">`
+      : `<span class="flex ${featured ? 'h-24 w-24 text-2xl' : 'h-14 w-14 text-base'} shrink-0 items-center justify-center rounded-2xl bg-sky-100 font-bold text-primary-dark ring-1 ring-sky-200" aria-label="Foto belum tersedia">${esc(initials(member.name))}</span>`;
+    return `<article class="flex min-w-0 items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs transition hover:-translate-y-0.5 hover:border-sky-300 hover:shadow-md ${featured ? 'w-full border-0 p-0 shadow-none hover:translate-y-0 hover:shadow-none' : ''}">
       ${photo}
       <div class="min-w-0">
-        <h3 class="break-words font-bold leading-snug text-ink">${esc(member.name)}</h3>
-        <p class="mt-1 text-sm leading-relaxed text-slate-600">${esc(member.position)}</p>
-        ${member.photo ? '' : '<p class="mt-1 text-xs font-medium text-slate-400">Foto belum tersedia</p>'}
+        <h3 class="break-words ${featured ? 'text-lg sm:text-xl' : 'text-sm sm:text-base'} font-bold leading-snug text-ink">${esc(member.name)}</h3>
+        <p class="mt-0.5 text-xs sm:text-sm leading-relaxed text-slate-600">${esc(member.position)}</p>
       </div>
     </article>`;
   }
 
   async function loadStructure() {
     const section = $('#struktur');
+    const INITIAL_VISIBLE_MEMBERS = 6;
     try {
       const response = await fetch('/api/struktur');
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -260,6 +258,7 @@
       if (!Array.isArray(data.sections) || !Array.isArray(data.members)) {
         throw new Error('Respons struktur organisasi tidak valid.');
       }
+      setStat('#stat-pegawai', data.members.length);
       const orderedMembers = (sectionId) => data.members
         .filter((member) => member.sectionId === sectionId)
         .sort((a, b) => a.order - b.order);
@@ -274,28 +273,58 @@
             <p class="mt-3 leading-relaxed text-slate-600">Berdasarkan Peraturan Bupati Ponorogo Nomor 12 Tahun 2023. Susunan anggota dan foto diperbarui melalui panel admin.</p>
           </div>
           ${leadership.length ? `<div class="mx-auto mt-9 max-w-2xl">${leadership.map((person) => `
-            <div class="rounded-3xl bg-linear-to-br from-ink to-primary-dark p-1 shadow-xl shadow-ink/15">
-              <div class="flex flex-col items-center gap-4 rounded-[1.35rem] bg-white p-6 text-center sm:flex-row sm:text-left">
+            <div class="rounded-3xl border-2 border-primary-dark bg-white p-6 shadow-lg sm:p-7">
+              <div class="mb-3 inline-flex items-center rounded-full bg-sky-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-dark">Pimpinan Instansi</div>
+              <div class="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
                 ${memberCard(person, true)}
               </div>
             </div>`).join('')}</div>` : ''}
-          <div class="mt-10 grid items-start gap-5 md:grid-cols-2">
+          <div class="mt-10 grid items-start gap-6 md:grid-cols-2">
             ${departments.map((department) => {
               const members = orderedMembers(department.id);
-              return `<section class="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-sm">
-                <header class="bg-ink px-5 py-5 text-white sm:px-6">
-                  <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-200">${esc(department.title)}</p>
-                  <p class="mt-2 text-sm leading-relaxed text-white/75">${esc(department.description)}</p>
-                  <p class="mt-3 text-xs font-semibold text-white/60">${members.length} anggota</p>
+              const primaryMembers = members.slice(0, INITIAL_VISIBLE_MEMBERS);
+              const extraMembers = members.slice(INITIAL_VISIBLE_MEMBERS);
+              return `<section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                <header class="flex items-start justify-between gap-3 bg-ink px-5 py-5 text-white sm:px-6">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-sky-200">${esc(department.title)}</p>
+                    <p class="mt-1.5 text-sm leading-relaxed text-white/80">${esc(department.description)}</p>
+                  </div>
+                  <span class="shrink-0 rounded-full bg-[#1d4666] px-3 py-1 text-xs font-bold text-sky-200">${members.length} anggota</span>
                 </header>
-                <div class="grid gap-3 p-4 sm:p-5">${members.map((person) => memberCard(person, false)).join('') || '<p class="text-sm text-slate-500">Belum ada anggota pada bagian ini.</p>'}</div>
+                <div class="p-4 sm:p-5">
+                  <div class="grid gap-3">${primaryMembers.map((person) => memberCard(person, false)).join('') || '<p class="text-sm text-slate-500">Belum ada anggota pada bagian ini.</p>'}</div>
+                  ${extraMembers.length ? `
+                    <div data-extra-members="${esc(department.id)}" class="mt-3 hidden grid-cols-1 gap-3">
+                      ${extraMembers.map((person) => memberCard(person, false)).join('')}
+                    </div>
+                    <button type="button" data-toggle-members="${esc(department.id)}" data-count="${extraMembers.length}" aria-expanded="false" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-primary-dark transition hover:border-sky-300 hover:bg-sky-50">
+                      Lihat ${extraMembers.length} anggota lainnya
+                    </button>
+                  ` : ''}
+                </div>
               </section>`;
             }).join('')}
           </div>
         </div>`;
+      section.querySelectorAll('[data-toggle-members]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleMembers;
+          const extra = section.querySelector(`[data-extra-members="${id}"]`);
+          if (!extra) return;
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          extra.classList.toggle('hidden', expanded);
+          extra.classList.toggle('grid', !expanded);
+          btn.textContent = expanded
+            ? `Lihat ${btn.dataset.count} anggota lainnya`
+            : 'Ringkas daftar anggota';
+        });
+      });
       if (window.FX) window.FX.reveal(section.querySelectorAll('section, article'));
     } catch (error) {
       console.error('Struktur organisasi gagal dimuat:', error);
+      setStat('#stat-pegawai', null);
       section.innerHTML = `<div class="mx-auto max-w-7xl px-5 py-16 text-center sm:px-6"><h2 class="section-heading text-ink">Struktur organisasi</h2><p class="mt-3 text-red-700" role="status">Informasi struktur belum dapat dimuat. Coba muat ulang halaman beberapa saat lagi.</p></div>`;
     }
   }

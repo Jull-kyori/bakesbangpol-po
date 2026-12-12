@@ -14,11 +14,16 @@
   const adminNav = $('#admin-sidebar-nav');
   let sidebarCloseTimer;
   let documentationPreviewUrls = [];
+  let coverPreviewUrl = '';
+  let galleryPreviewUrls = [];
   let structurePreviewUrl = '';
   let structureData = null;
   let structureEditingId = null;
   let editingId = null;
   let page = 1;
+  let adminBeritaQuery = '';
+  let adminBeritaKategori = '';
+  let adminBeritaSearchTimer;
   let trafficDays = 7;
 
   function showAdminView(viewId, focusView) {
@@ -60,6 +65,15 @@
       history.pushState(null, '', nextUrl);
       showAdminView(link.hash.slice(1), true);
     }
+  });
+  document.addEventListener('click', (event) => {
+    const jump = event.target.closest('[data-admin-jump]');
+    if (!jump) return;
+    const viewId = jump.dataset.adminJump;
+    if (!adminViews.some((view) => view.dataset.adminView === viewId)) return;
+    event.preventDefault();
+    history.pushState(null, '', '/admin/#' + viewId);
+    showAdminView(viewId, true);
   });
 
   function setMobileNavOpen(open) {
@@ -131,8 +145,8 @@
   function toast(msg, ok) {
     const t = $('#toast');
     t.textContent = msg;
-    t.className = 'fixed right-4 top-4 z-50 max-w-sm rounded-lg px-4 py-3 text-sm font-semibold shadow-lg ' +
-      (ok ? 'bg-green-100 text-green-900' : 'bg-red-100 text-red-900');
+    t.className = 'fixed right-4 top-20 z-50 max-w-sm rounded-xl border px-4 py-3 text-sm font-bold shadow-xl lg:right-6 lg:top-6 ' +
+      (ok ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : 'border-rose-300 bg-rose-50 text-rose-950');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.add('hidden'), 4000);
   }
@@ -142,9 +156,157 @@
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   }
 
+  // ---- Modal Konfirmasi Solid ----
+  const confirmDialog = $('#admin-confirm-dialog');
+  let confirmResolver = null;
+  function askConfirm({ title = 'Konfirmasi tindakan', message = 'Apakah Anda yakin ingin melanjutkan?', confirmText = 'Ya, Hapus' } = {}) {
+    if (!confirmDialog || typeof confirmDialog.showModal !== 'function') {
+      return Promise.resolve(window.confirm(message));
+    }
+    if (confirmResolver) confirmResolver(false);
+    $('#admin-confirm-title').textContent = title;
+    $('#admin-confirm-message').textContent = message;
+    $('#admin-confirm-ok').textContent = confirmText;
+    return new Promise((resolve) => {
+      confirmResolver = resolve;
+      confirmDialog.showModal();
+      $('#admin-confirm-cancel').focus();
+    });
+  }
+  if (confirmDialog) {
+    $('#admin-confirm-cancel').addEventListener('click', () => {
+      confirmDialog.close('cancel');
+    });
+    $('#admin-confirm-ok').addEventListener('click', () => {
+      confirmDialog.close('ok');
+    });
+    confirmDialog.addEventListener('click', (event) => {
+      if (event.target === confirmDialog) confirmDialog.close('cancel');
+    });
+    confirmDialog.addEventListener('close', () => {
+      const accepted = confirmDialog.returnValue === 'ok';
+      confirmDialog.returnValue = '';
+      if (confirmResolver) {
+        const resolve = confirmResolver;
+        confirmResolver = null;
+        resolve(accepted);
+      }
+    });
+  }
+
+  // ---- Drag-and-Drop pada seluruh .admin-upload-zone ----
+  document.querySelectorAll('.admin-upload-zone').forEach((zone) => {
+    const input = zone.querySelector('input[type="file"]');
+    if (!input) return;
+    let dragDepth = 0;
+    zone.addEventListener('dragenter', (event) => {
+      event.preventDefault();
+      dragDepth++;
+      zone.classList.add('is-dragover');
+    });
+    zone.addEventListener('dragover', (event) => {
+      event.preventDefault();
+      zone.classList.add('is-dragover');
+    });
+    zone.addEventListener('dragleave', () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) zone.classList.remove('is-dragover');
+    });
+    zone.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dragDepth = 0;
+      zone.classList.remove('is-dragover');
+      const dropped = Array.from((event.dataTransfer && event.dataTransfer.files) || []);
+      if (!dropped.length) return;
+      try {
+        const dt = new DataTransfer();
+        (input.multiple ? dropped : [dropped[0]]).forEach((file) => dt.items.add(file));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      } catch {
+        toast('Browser tidak mendukung seret berkas langsung; klik kotak untuk memilih foto.', false);
+      }
+    });
+  });
+
+  // ---- Editor Isi Berita: Hitung Kata & Mode Pratinjau ----
+  function updateIsiMeta() {
+    const meta = $('#isi-meta');
+    if (!meta) return;
+    const raw = String($('#isi').value || '').trim();
+    const words = raw ? raw.split(/\s+/).filter(Boolean).length : 0;
+    const mins = Math.max(1, Math.ceil(words / 190));
+    meta.textContent = `${words.toLocaleString('id-ID')} kata · ${mins} menit baca`;
+  }
+
+  function setIsiPreviewMode(preview) {
+    const tabWrite = $('#isi-tab-write');
+    const tabPreview = $('#isi-tab-preview');
+    const editorWrap = $('#isi-editor-wrap');
+    const previewBox = $('#isi-preview-box');
+    if (!tabWrite || !tabPreview || !editorWrap || !previewBox) return;
+    tabWrite.setAttribute('aria-selected', String(!preview));
+    tabPreview.setAttribute('aria-selected', String(preview));
+    tabWrite.className = !preview
+      ? 'rounded-md bg-white px-2.5 py-1 font-bold text-sky-800 shadow-2xs'
+      : 'rounded-md px-2.5 py-1 font-semibold text-slate-600 hover:text-slate-900';
+    tabPreview.className = preview
+      ? 'rounded-md bg-white px-2.5 py-1 font-bold text-sky-800 shadow-2xs'
+      : 'rounded-md px-2.5 py-1 font-semibold text-slate-600 hover:text-slate-900';
+    editorWrap.classList.toggle('hidden', preview);
+    previewBox.classList.toggle('hidden', !preview);
+    if (preview) {
+      const judul = $('#judul').value.trim() || 'Judul berita belum diisi';
+      const kategori = $('#kategori').value || 'Kategori';
+      const tglVal = $('#tanggal').value;
+      const tglFormatted = tglVal ? new Date(tglVal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const hapusLama = Boolean(form.querySelector('input[name="hapus_gambar"]')?.checked);
+      const savedCover = (!hapusLama && !$('#gambar-lama').classList.contains('hidden')) ? $('#gambar-preview').getAttribute('src') : '';
+      const activeCover = coverPreviewUrl || savedCover || '';
+      const rawIsi = $('#isi').value.trim();
+      const paragraphs = rawIsi
+        ? esc(rawIsi).split(/\n{2,}/).map((p) => `<p class="mb-3 leading-relaxed text-slate-700">${p.replace(/\n/g, '<br>')}</p>`).join('')
+        : '<p class="italic text-slate-400">Belum ada isi berita untuk ditampilkan.</p>';
+      previewBox.innerHTML = `
+        <div class="rounded-xl border border-slate-200 bg-white p-4">
+          <span class="inline-flex rounded-full bg-sky-100 px-2.5 py-0.5 text-xs font-bold text-sky-800">${esc(kategori)}</span>
+          <h3 class="mt-2 font-display text-lg font-bold leading-snug text-slate-900">${esc(judul)}</h3>
+          ${tglFormatted ? `<p class="mt-1 text-xs text-slate-500">${esc(tglFormatted)}</p>` : ''}
+          ${activeCover ? `<img src="${esc(activeCover)}" alt="" class="mt-3 max-h-48 w-full rounded-xl border border-slate-200 object-cover">` : ''}
+          <div class="mt-3 border-t border-slate-100 pt-3 text-sm">${paragraphs}</div>
+        </div>`;
+    }
+  }
+
+  $('#isi').addEventListener('input', updateIsiMeta);
+  $('#isi-tab-write').addEventListener('click', () => setIsiPreviewMode(false));
+  $('#isi-tab-preview').addEventListener('click', () => setIsiPreviewMode(true));
+
+  function clearBeritaCoverPreview() {
+    if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+    coverPreviewUrl = '';
+    const box = $('#gambar-baru-preview');
+    if (!box) return;
+    box.classList.add('hidden');
+    box.classList.remove('flex');
+    $('#gambar-baru-img').removeAttribute('src');
+    $('#gambar-baru-nama').textContent = '';
+  }
+
+  function clearBeritaGalleryPreview() {
+    galleryPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    galleryPreviewUrls = [];
+    const wrap = $('#galeri-baru-wrap');
+    if (!wrap) return;
+    wrap.classList.add('hidden');
+    $('#galeri-baru-isi').replaceChildren();
+  }
+
   function resetForm() {
     editingId = null;
     form.reset();
+    clearBeritaCoverPreview();
+    clearBeritaGalleryPreview();
     $('#tanggal').value = today();
     $('#form-title').textContent = 'Tulis berita baru';
     $('#submit').textContent = 'Terbitkan';
@@ -152,7 +314,59 @@
     $('#gambar-lama').classList.add('hidden');
     $('#galeri-lama').classList.add('hidden');
     $('#galeri-lama-isi').innerHTML = '';
+    setIsiPreviewMode(false);
+    updateIsiMeta();
   }
+
+  $('#gambar').addEventListener('change', () => {
+    clearBeritaCoverPreview();
+    const file = $('#gambar').files && $('#gambar').files[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) {
+      $('#gambar').value = '';
+      toast(file.size > 3 * 1024 * 1024 ? 'Ukuran gambar cover maksimal 3 MB.' : 'Format gambar harus JPG, PNG, atau WebP.', false);
+      return;
+    }
+    coverPreviewUrl = URL.createObjectURL(file);
+    $('#gambar-baru-img').src = coverPreviewUrl;
+    $('#gambar-baru-nama').textContent = file.name;
+    $('#gambar-baru-preview').classList.remove('hidden');
+    $('#gambar-baru-preview').classList.add('flex');
+  });
+
+  $('#gambar-baru-batal').addEventListener('click', () => {
+    $('#gambar').value = '';
+    clearBeritaCoverPreview();
+  });
+
+  $('#galeri').addEventListener('change', () => {
+    clearBeritaGalleryPreview();
+    const files = Array.from($('#galeri').files || []);
+    if (!files.length) return;
+    if (files.length > 10) {
+      $('#galeri').value = '';
+      toast('Maksimal 10 foto galeri dalam satu berita.', false);
+      return;
+    }
+    const invalid = files.find((f) => !['image/jpeg', 'image/png', 'image/webp'].includes(f.type) || f.size > 3 * 1024 * 1024);
+    if (invalid) {
+      $('#galeri').value = '';
+      toast('Setiap foto galeri harus JPG/PNG/WebP dan maksimal 3 MB.', false);
+      return;
+    }
+    $('#galeri-baru-label').textContent = `${files.length} foto galeri baru dipilih`;
+    $('#galeri-baru-isi').innerHTML = files.map((file, index) => {
+      const url = URL.createObjectURL(file);
+      galleryPreviewUrls.push(url);
+      return `<span class="block aspect-square overflow-hidden rounded-lg border border-slate-200 bg-white"><img src="${url}" alt="Foto galeri baru ${index + 1}" class="h-full w-full object-cover"></span>`;
+    }).join('');
+    $('#galeri-baru-wrap').classList.remove('hidden');
+  });
+
+  $('#galeri-baru-batal').addEventListener('click', () => {
+    $('#galeri').value = '';
+    clearBeritaGalleryPreview();
+  });
 
   async function loadKategori() {
     const k = await api('/api/kategori');
@@ -160,42 +374,103 @@
       k.map((x) => `<option>${esc(x)}</option>`).join('');
     $('#kategori').innerHTML = options;
     $('#dokumentasi-kategori').innerHTML = options;
+    const filterSelect = $('#admin-berita-kategori');
+    if (filterSelect) {
+      filterSelect.innerHTML = '<option value="">Semua kategori</option>' +
+        k.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+    }
+  }
+
+  function syncAdminBeritaFilterUi() {
+    const resetBtn = $('#admin-berita-reset');
+    if (resetBtn) {
+      resetBtn.classList.toggle('hidden', !(adminBeritaQuery || adminBeritaKategori));
+    }
   }
 
   async function loadList() {
-    const d = await api('/api/berita?limit=10&page=' + page);
+    const params = new URLSearchParams({ limit: '10', page: String(page) });
+    if (adminBeritaQuery) params.set('q', adminBeritaQuery);
+    if (adminBeritaKategori) params.set('kategori', adminBeritaKategori);
+    const d = await api('/api/berita?' + params.toString());
     $('#total').textContent = '(' + d.total + ')';
+    if (!adminBeritaQuery && !adminBeritaKategori) {
+      const overviewEl = $('#overview-berita-count');
+      if (overviewEl) overviewEl.textContent = Number(d.total).toLocaleString('id-ID');
+    }
+    syncAdminBeritaFilterUi();
     $('#list').innerHTML = d.items.length ? d.items.map((b) => `
-      <li class="admin-card flex items-center gap-3.5 sm:gap-4 rounded-2xl bg-white p-3.5 sm:p-4 shadow-sm ring-1 ring-ink/10 transition hover:border-primary/40">
-        ${b.gambar ? `<img src="${esc(b.gambar)}" alt="" class="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl object-cover ring-1 ring-ink/10">`
-                   : '<div class="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl bg-primary/15 font-display text-lg font-bold text-primary-dark">B</div>'}
+      <li class="admin-card flex items-center gap-3.5 sm:gap-4 rounded-2xl bg-white p-3.5 sm:p-4">
+        ${b.gambar ? `<img src="${esc(b.gambar)}" alt="" class="h-16 w-16 sm:h-20 sm:w-20 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">`
+                   : '<div class="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-xl bg-sky-100 font-display text-lg font-bold text-primary-dark">B</div>'}
         <div class="min-w-0 flex-1">
-          <p class="line-clamp-2 text-sm sm:text-base font-bold text-ink leading-snug">${esc(b.judul)}</p>
+          <p class="line-clamp-2 text-sm sm:text-base font-bold text-slate-900 leading-snug">${esc(b.judul)}</p>
           <div class="mt-1.5 flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-primary-dark ring-1 ring-primary/20">${esc(b.kategori)}</span>
+            <span class="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-800">${esc(b.kategori)}</span>
             <span class="text-xs text-slate-500">${esc(b.tanggal)}</span>
           </div>
         </div>
         <div class="flex shrink-0 flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-2">
-          <button data-edit="${esc(b.id)}" class="rounded-xl px-3 py-1.5 text-xs font-bold text-primary-dark ring-1 ring-primary-dark/25 transition hover:bg-primary/15">Edit</button>
-          <button data-del="${esc(b.id)}" class="rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-50">Hapus</button>
+          <a href="/berita-detail.html?id=${encodeURIComponent(b.id)}" target="_blank" rel="noopener noreferrer" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-center text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100" title="Lihat di website">Lihat</a>
+          <button data-edit="${esc(b.id)}" class="rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 transition hover:bg-sky-100">Edit</button>
+          <button data-del="${esc(b.id)}" class="rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50">Hapus</button>
         </div>
-      </li>`).join('') : '<li class="rounded-2xl bg-white p-8 text-center text-slate-600 ring-1 ring-ink/10 shadow-sm">Belum ada berita. Tulis berita pertama di formulir.</li>';
+      </li>`).join('') : `<li class="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-600">${adminBeritaQuery || adminBeritaKategori ? 'Tidak ada berita yang cocok dengan pencarian/filter.' : 'Belum ada berita. Tulis berita pertama di formulir.'}</li>`;
     if (window.FX) window.FX.reveal($('#list').children);
 
     let h = '';
     for (let i = 1; i <= d.pages && d.pages > 1; i++) {
-      h += `<button data-p="${i}" class="h-9 w-9 rounded-full text-sm font-semibold ${i === d.page ? 'bg-primary text-ink' : 'bg-white ring-1 ring-ink/15'}">${i}</button>`;
+      h += `<button data-p="${i}" class="h-9 w-9 rounded-xl text-xs font-bold transition ${i === d.page ? 'bg-sky-600 text-white shadow-xs' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">${i}</button>`;
     }
     $('#pager').innerHTML = h;
   }
 
+  $('#admin-berita-q').addEventListener('input', (event) => {
+    clearTimeout(adminBeritaSearchTimer);
+    adminBeritaSearchTimer = setTimeout(() => {
+      adminBeritaQuery = event.target.value.trim();
+      page = 1;
+      loadList().catch((err) => toast(err.message, false));
+    }, 220);
+  });
+  $('#admin-berita-kategori').addEventListener('change', (event) => {
+    adminBeritaKategori = event.target.value;
+    page = 1;
+    loadList().catch((err) => toast(err.message, false));
+  });
+  $('#admin-berita-reset').addEventListener('click', () => {
+    adminBeritaQuery = '';
+    adminBeritaKategori = '';
+    $('#admin-berita-q').value = '';
+    $('#admin-berita-kategori').value = '';
+    page = 1;
+    loadList().catch((err) => toast(err.message, false));
+  });
+
+  function updateModerationBadge(pendingCount, newReportCount) {
+    const totalNeedsAction = Number(pendingCount || 0) + Number(newReportCount || 0);
+    const badge = $('#moderasi-badge');
+    if (badge) {
+      badge.textContent = String(totalNeedsAction);
+      badge.classList.toggle('hidden', totalNeedsAction === 0);
+    }
+    const overviewEl = $('#overview-moderasi-count');
+    if (overviewEl) overviewEl.textContent = totalNeedsAction.toLocaleString('id-ID');
+  }
+
   async function loadModeration() {
     const filter = $('#komentar-status-filter').value;
-    const [reports, comments] = await Promise.all([
+    const requests = [
       api('/api/admin/laporan-komentar'),
       api('/api/admin/komentar?status=' + encodeURIComponent(filter))
-    ]);
+    ];
+    if (filter !== 'pending') {
+      requests.push(api('/api/admin/komentar?status=pending'));
+    }
+    const [reports, comments, pendingOnly] = await Promise.all(requests);
+    const pendingCount = filter === 'pending' ? comments.items.length : (pendingOnly ? pendingOnly.items.length : 0);
+    const newReportCount = reports.items.filter((r) => r.status === 'baru').length;
+    updateModerationBadge(pendingCount, newReportCount);
     $('#laporan-list').innerHTML = reports.items.length ? reports.items.map((report) => `
       <li class="rounded-xl border border-ink/10 bg-slate-50/60 p-4 transition hover:bg-white hover:shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -230,6 +505,7 @@
             </div>
           </div>
           <time class="text-xs text-slate-500 font-mono">${esc(new Date(comment.createdAt).toLocaleString('id-ID'))}</time>
+          <p class="w-full break-all text-xs text-slate-500 font-mono">IP pengirim: ${esc(comment.ipAddress || 'tidak tersedia / sudah kedaluwarsa')}</p>
         </div>
         <p class="mt-1.5 text-xs text-primary-dark flex items-center gap-1 font-medium">
           <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
@@ -285,10 +561,49 @@
     status.textContent = `${data.items.length} aktivitas terbaru dimuat.`;
   }
 
-  function renderTrafficChart(daily) {
+  function aggregateTrafficBuckets(daily, days) {
+    if (!Array.isArray(daily) || !daily.length) return [];
+    if (days <= 30) {
+      return daily.map((day, idx) => {
+        const d = new Date(`${day.date}T00:00:00+07:00`);
+        const fullDate = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        const shortLabel = days <= 7
+          ? d.toLocaleDateString('id-ID', { weekday: 'short' })
+          : (idx % 5 === 0 || idx === daily.length - 1 ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '');
+        return {
+          label: shortLabel,
+          views: Number(day.views) || 0,
+          visitors: Number(day.visitors) || 0,
+          detail: `${fullDate}: ${(Number(day.views) || 0).toLocaleString('id-ID')} tampilan halaman · ${(Number(day.visitors) || 0).toLocaleString('id-ID')} pengunjung unik`
+        };
+      });
+    }
+    const bucketSize = days <= 90 ? 6 : 10;
+    const buckets = [];
+    for (let i = 0; i < daily.length; i += bucketSize) {
+      const slice = daily.slice(i, i + bucketSize);
+      const startD = new Date(`${slice[0].date}T00:00:00+07:00`);
+      const endD = new Date(`${slice[slice.length - 1].date}T00:00:00+07:00`);
+      const views = slice.reduce((sum, item) => sum + (Number(item.views) || 0), 0);
+      const visitors = slice.reduce((sum, item) => sum + (Number(item.visitors) || 0), 0);
+      const startStr = startD.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+      const endStr = endD.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      const showTick = (buckets.length % 3 === 0) || (i + bucketSize >= daily.length);
+      buckets.push({
+        label: showTick ? startStr : '',
+        views,
+        visitors,
+        detail: `${startStr} – ${endStr}: ${views.toLocaleString('id-ID')} tampilan halaman · ${visitors.toLocaleString('id-ID')} kunjungan harian unik`
+      });
+    }
+    return buckets;
+  }
+
+  function renderTrafficChart(daily, days) {
     const root = $('#traffic-chart');
-    const week = daily.slice(-7);
-    if (!week.length) {
+    const detailEl = $('#traffic-chart-detail');
+    const buckets = aggregateTrafficBuckets(daily, days || trafficDays);
+    if (!buckets.length) {
       root.innerHTML = '<p class="p-6 text-center text-sm text-slate-500">Belum ada data trafik.</p>';
       return;
     }
@@ -298,9 +613,10 @@
     const padding = { top: 24, right: 16, bottom: 36, left: 36 };
     const chartWidth = width - padding.left - padding.right;
     const chartHeight = height - padding.top - padding.bottom;
-    const maxValue = Math.max(1, ...week.map((day) => Number(day.views)));
-    const bandWidth = chartWidth / week.length;
-    const barWidth = Math.min(36, bandWidth * 0.45);
+    const maxValue = Math.max(1, ...buckets.map((b) => b.views));
+    const bandWidth = chartWidth / buckets.length;
+    const barWidth = Math.max(8, Math.min(36, bandWidth * 0.56));
+    const barRadius = barWidth >= 16 ? 6 : 3;
     const baseline = padding.top + chartHeight;
 
     const grid = [0, 0.5, 1].map((fraction) => {
@@ -312,37 +628,37 @@
       </g>`;
     }).join('');
 
-    const bars = week.map((day, index) => {
-      const value = Number(day.views) || 0;
-      const visitors = Number(day.visitors) || 0;
+    const bars = buckets.map((bucket, index) => {
+      const value = bucket.views;
       const barHeight = value ? Math.max(6, (value / maxValue) * chartHeight) : 0;
       const x = padding.left + bandWidth * index + (bandWidth - barWidth) / 2;
       const y = baseline - barHeight;
-      const date = new Date(`${day.date}T00:00:00+07:00`);
-      const dateLabel = date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
-      const detail = `${dateLabel}: ${value} tampilan halaman dan ${visitors} pengunjung unik`;
-      const label = date.toLocaleDateString('id-ID', { weekday: 'short' });
+      const detail = bucket.detail;
 
-      // JIKA VALUE 0: Hanya gambar garis penanda halus di baseline (BUKAN balok abu-abu raksasa)
-      // JIKA VALUE > 0: Gambar batang biru dengan gradien dan sudut membulat di atas
       const barElement = value > 0
-        ? `<rect class="traffic-bar-fill transition-all" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="6" fill="url(#trafficBarGrad)"/>`
-        : `<line x1="${x + 4}" y1="${baseline}" x2="${x + barWidth - 4}" y2="${baseline}" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>`;
+        ? `<rect class="traffic-bar-fill transition-all" x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="${barRadius}" fill="url(#trafficBarGrad)"/>`
+        : `<line x1="${x + 2}" y1="${baseline}" x2="${x + barWidth - 2}" y2="${baseline}" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>`;
 
       return `
         <g class="traffic-bar cursor-pointer focus:outline-none" tabindex="0" role="img" aria-label="${esc(detail)}" data-traffic-point="${esc(detail)}">
           <title>${esc(detail)}</title>
-          <!-- Area hover transparan agar interaksi tetap mudah diakses -->
-          <rect x="${x - 4}" y="${padding.top}" width="${barWidth + 8}" height="${chartHeight}" fill="transparent"/>
+          <rect x="${padding.left + bandWidth * index}" y="${padding.top}" width="${bandWidth}" height="${chartHeight}" fill="transparent"/>
           ${barElement}
-          <text x="${x + barWidth / 2}" y="${height - 12}" text-anchor="middle" fill="${value > 0 ? '#0f172a' : '#94a3b8'}" font-size="11" font-weight="${value > 0 ? '700' : '500'}" font-family="sans-serif">${esc(label)}</text>
+          ${bucket.label ? `<text x="${x + barWidth / 2}" y="${height - 12}" text-anchor="middle" fill="${value > 0 ? '#0f172a' : '#94a3b8'}" font-size="10.5" font-weight="${value > 0 ? '700' : '500'}" font-family="sans-serif">${esc(bucket.label)}</text>` : ''}
         </g>`;
     });
 
-    root.innerHTML = `<svg class="traffic-bar-svg w-full h-auto overflow-visible" viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik kunjungan harian"><defs><linearGradient id="trafficBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>${grid}<line x1="${padding.left}" y1="${baseline}" x2="${width - padding.right}" y2="${baseline}" stroke="#cbd5e1" stroke-width="1.5"/>${bars.join('')}</svg>`;
+    root.innerHTML = `<svg class="traffic-bar-svg w-full h-auto overflow-visible" viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik kunjungan"><defs><linearGradient id="trafficBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs>${grid}<line x1="${padding.left}" y1="${baseline}" x2="${width - padding.right}" y2="${baseline}" stroke="#cbd5e1" stroke-width="1.5"/>${bars.join('')}</svg>`;
+
+    if (detailEl) {
+      const latest = buckets[buckets.length - 1];
+      detailEl.textContent = latest ? `Terbaru — ${latest.detail}` : 'Arahkan kursor pada batang grafik untuk melihat rincian kunjungan.';
+    }
 
     root.querySelectorAll('[data-traffic-point]').forEach((bar) => {
-      const showDetail = () => { $('#traffic-chart-detail').textContent = bar.dataset.trafficPoint; };
+      const showDetail = () => {
+        if (detailEl) detailEl.textContent = bar.dataset.trafficPoint;
+      };
       bar.addEventListener('mouseenter', showDetail);
       bar.addEventListener('focus', showDetail);
     });
@@ -407,7 +723,9 @@
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     });
     $('#traffic-period-label').textContent = `${dateLabel} · Bakesbangpol Ponorogo · Ringkasan ${trafficDays} hari terakhir`;
-    $('#traffic-chart-subtitle').textContent = 'Tujuh hari terakhir · tampilan halaman';
+    $('#traffic-chart-subtitle').textContent = trafficDays <= 30
+      ? `${trafficDays} hari terakhir · tampilan halaman per hari`
+      : `${trafficDays} hari terakhir · dikelompokkan per ${trafficDays <= 90 ? 6 : 10} hari`;
     $('#traffic-month-label').textContent = `Tampilan ${today.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
     $('#traffic-visitors-today').textContent = Number(result.overview.today_visitors).toLocaleString('id-ID');
     const visitorChange = Number(result.overview.today_visitors) - Number(result.overview.yesterday_visitors);
@@ -417,7 +735,7 @@
     $('#traffic-today-change').textContent = changeLabel;
     $('#traffic-month-views').textContent = Number(result.overview.month_views).toLocaleString('id-ID');
     $('#traffic-views-total').textContent = Number(result.totals.views).toLocaleString('id-ID');
-    renderTrafficChart(result.daily);
+    renderTrafficChart(result.daily, trafficDays);
     renderTrafficPages(result.topPages);
     status.textContent = `Analitik ${trafficDays} hari dimuat.`;
   }
@@ -452,34 +770,36 @@
       return;
     }
     $('#struktur-admin-total').textContent = `${structureData.members.length} anggota · ${structureData.sections.length} bagian`;
+    const overviewStruktur = $('#overview-struktur-count');
+    if (overviewStruktur) overviewStruktur.textContent = structureData.members.length.toLocaleString('id-ID');
     $('#struktur-section').innerHTML = structureData.sections.map((section) =>
       `<option value="${esc(section.id)}">${esc(section.title)}</option>`
     ).join('');
     root.innerHTML = structureData.sections.map((section) => {
       const members = structureData.members.filter((person) => person.sectionId === section.id)
         .sort((a, b) => a.order - b.order);
-      return `<section class="admin-card overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-ink/10">
-        <header class="flex flex-wrap items-end justify-between gap-3 border-b border-ink/10 bg-linear-to-r from-white to-sky-50/80 px-4 py-4 sm:px-5">
+      return `<section class="admin-card overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <header class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-4 sm:px-5">
           <div class="min-w-0">
-            <h3 class="font-bold leading-snug text-ink">${esc(section.title)}</h3>
+            <h3 class="font-bold leading-snug text-slate-900">${esc(section.title)}</h3>
             <p class="mt-1 text-xs leading-relaxed text-slate-500">${esc(section.description)}</p>
           </div>
-          <span class="rounded-full bg-primary/15 px-3 py-1 text-xs font-bold text-primary-dark">${members.length} orang</span>
+          <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800">${members.length} orang</span>
         </header>
         <ul class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">${members.map((person) => `
-          <li class="flex min-w-0 items-center gap-3.5 rounded-xl border border-ink/10 bg-white p-3.5 transition hover:border-primary/40 hover:shadow-xs">
+          <li class="flex min-w-0 items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-3.5">
             ${person.photo
-              ? `<img src="${esc(person.photo)}" alt="" class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-ink/10">`
-              : `<span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/15 font-display text-sm font-bold tracking-wider text-primary-dark select-none">${esc(person.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase())}</span>`}
+              ? `<img src="${esc(person.photo)}" alt="" class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">`
+              : `<span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-sky-100 font-display text-sm font-bold tracking-wider text-primary-dark select-none">${esc(person.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase())}</span>`}
             <div class="min-w-0 flex-1">
-              <p class="line-clamp-2 text-sm font-bold leading-snug text-ink">${esc(person.name)}</p>
+              <p class="line-clamp-2 text-sm font-bold leading-snug text-slate-900">${esc(person.name)}</p>
               <p class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">${esc(person.position)}</p>
             </div>
             <div class="flex shrink-0 flex-col gap-1.5">
-              <button type="button" data-edit-structure="${esc(person.id)}" class="rounded-xl px-2.5 py-1.5 text-xs font-bold text-primary-dark ring-1 ring-primary-dark/25 transition hover:bg-primary/15">Edit</button>
-              <button type="button" data-delete-structure="${esc(person.id)}" aria-label="Hapus ${esc(person.name)}" class="rounded-xl px-2.5 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-50">Hapus</button>
+              <button type="button" data-edit-structure="${esc(person.id)}" class="rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-sky-800 transition hover:bg-sky-100">Edit</button>
+              <button type="button" data-delete-structure="${esc(person.id)}" aria-label="Hapus ${esc(person.name)}" class="rounded-xl border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50">Hapus</button>
             </div>
-          </li>`).join('') || '<li class="rounded-xl bg-cream p-4 text-sm text-slate-500 sm:col-span-2">Belum ada anggota pada bagian ini.</li>'}</ul>
+          </li>`).join('') || '<li class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 sm:col-span-2">Belum ada anggota pada bagian ini.</li>'}</ul>
       </section>`;
     }).join('');
     if (window.FX) window.FX.reveal(root.children);
@@ -577,7 +897,13 @@
       editStructureMember(structureData.members.find((member) => member.id === edit.dataset.editStructure));
       return;
     }
-    if (!remove || !confirm('Hapus anggota ini dari struktur organisasi?')) return;
+    if (!remove) return;
+    const memberToRemove = structureData.members.find((member) => member.id === remove.dataset.deleteStructure);
+    if (!(await askConfirm({
+      title: 'Hapus anggota struktur?',
+      message: `Hapus "${memberToRemove ? memberToRemove.name : 'anggota ini'}" dari struktur organisasi Bakesbangpol?`,
+      confirmText: 'Ya, Hapus Anggota'
+    }))) return;
     remove.disabled = true;
     try {
       await api('/api/admin/struktur/' + encodeURIComponent(remove.dataset.deleteStructure), { method: 'DELETE' });
@@ -593,22 +919,24 @@
   async function loadDocumentation() {
     const data = await api('/api/admin/dokumentasi');
     $('#dokumentasi-total').textContent = '(' + data.total + ')';
+    const overviewDok = $('#overview-dokumentasi-count');
+    if (overviewDok) overviewDok.textContent = Number(data.total).toLocaleString('id-ID');
     $('#dokumentasi-admin-list').innerHTML = data.items.length ? data.items.map((item) => `
-      <li class="admin-card flex min-w-0 items-center gap-3.5 rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-ink/10 transition hover:border-primary/40">
+      <li class="admin-card flex min-w-0 items-center gap-3.5 rounded-2xl bg-white p-3.5">
         <span class="relative shrink-0">
-          <img src="${esc(item.gambar)}" alt="" class="h-16 w-16 sm:h-18 sm:w-18 rounded-xl object-cover ring-1 ring-ink/10">
+          <img src="${esc(item.gambar)}" alt="" class="h-16 w-16 sm:h-18 sm:w-18 rounded-xl object-cover ring-1 ring-slate-200">
           ${(1 + (item.galeri || []).length) > 1 ? `<span class="absolute -right-1.5 -top-1.5 rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">${1 + (item.galeri || []).length} foto</span>` : ''}
         </span>
         <div class="min-w-0 flex-1">
-          <p class="line-clamp-2 text-sm font-bold leading-snug text-ink">${esc(item.judul)}</p>
+          <p class="line-clamp-2 text-sm font-bold leading-snug text-slate-900">${esc(item.judul)}</p>
           <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <span class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">${esc(item.kategori)}</span>
             <span>${esc(item.tanggal)}</span>
           </div>
         </div>
-        <button type="button" data-delete-documentation="${esc(item.id)}" aria-label="Hapus dokumentasi: ${esc(item.judul)}" class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 transition hover:bg-rose-50">Hapus</button>
+        <button type="button" data-delete-documentation="${esc(item.id)}" aria-label="Hapus dokumentasi: ${esc(item.judul)}" class="shrink-0 rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50">Hapus</button>
       </li>`).join('') :
-      '<li class="rounded-2xl bg-white p-6 text-center text-sm text-slate-500 ring-1 ring-ink/10 shadow-sm sm:col-span-2">Belum ada foto dokumentasi tersimpan.</li>';
+      '<li class="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500 sm:col-span-2">Belum ada foto dokumentasi tersimpan.</li>';
     if (window.FX) window.FX.reveal($('#dokumentasi-admin-list').children);
   }
 
@@ -682,7 +1010,12 @@
 
   $('#dokumentasi-admin-list').addEventListener('click', async (event) => {
     const button = event.target.closest('[data-delete-documentation]');
-    if (!button || !confirm('Hapus foto dokumentasi ini?')) return;
+    if (!button) return;
+    if (!(await askConfirm({
+      title: 'Hapus album dokumentasi?',
+      message: 'Postingan dokumentasi beserta foto di dalamnya akan dihapus dari galeri publik.',
+      confirmText: 'Ya, Hapus Dokumentasi'
+    }))) return;
     button.disabled = true;
     try {
       await api('/api/admin/dokumentasi/' + encodeURIComponent(button.dataset.deleteDocumentation), { method: 'DELETE' });
@@ -729,7 +1062,11 @@
   });
 
   async function moderateComment(id, status) {
-    if (status === 'rejected' && !confirm('Tolak komentar ini beserta semua balasannya?')) return;
+    if (status === 'rejected' && !(await askConfirm({
+      title: 'Tolak komentar ini?',
+      message: 'Komentar ini beserta seluruh balasannya akan ditandai ditolak dan disembunyikan dari publik.',
+      confirmText: 'Ya, Tolak Komentar'
+    }))) return;
     await api('/api/admin/komentar/' + encodeURIComponent(id), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
@@ -740,7 +1077,11 @@
   }
 
   async function deleteComment(id) {
-    if (!confirm('Hapus komentar ini beserta semua balasannya?')) return;
+    if (!(await askConfirm({
+      title: 'Hapus komentar secara permanen?',
+      message: 'Komentar ini beserta semua balasan di bawahnya akan dihapus dan tidak dapat dikembalikan.',
+      confirmText: 'Ya, Hapus Komentar'
+    }))) return;
     await api('/api/admin/komentar/' + encodeURIComponent(id), { method: 'DELETE' });
     toast('Komentar dan balasannya dihapus.', true);
     await loadModeration();
@@ -817,10 +1158,14 @@
         const b = await api('/api/berita/' + encodeURIComponent(ed.dataset.edit));
         editingId = b.id;
         form.reset();
+        clearBeritaCoverPreview();
+        clearBeritaGalleryPreview();
         $('#judul').value = b.judul;
         $('#kategori').value = b.kategori;
         $('#tanggal').value = b.tanggal;
         $('#isi').value = b.isi;
+        setIsiPreviewMode(false);
+        updateIsiMeta();
         $('#gambar-lama').classList.toggle('hidden', !b.gambar);
         if (b.gambar) $('#gambar-preview').src = b.gambar;
         
@@ -836,7 +1181,11 @@
         $('#cancel').classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (del) {
-        if (!confirm('Hapus berita ini? Tindakan ini tidak bisa dibatalkan.')) return;
+        if (!(await askConfirm({
+          title: 'Hapus berita ini?',
+          message: 'Berita beserta komentar terkait akan dihapus permanen dan tidak bisa dibatalkan.',
+          confirmText: 'Ya, Hapus Berita'
+        }))) return;
         await api('/api/berita/' + encodeURIComponent(del.dataset.del), { method: 'DELETE' });
         if (editingId === del.dataset.del) resetForm();
         toast('Berita dihapus.', true);

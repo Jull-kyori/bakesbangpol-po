@@ -41,7 +41,7 @@
       <span class="news-card__media relative block overflow-hidden bg-sky-50">
         ${img}
         <span class="absolute inset-0 bg-linear-to-t from-ink/45 via-transparent to-transparent" aria-hidden="true"></span>
-        <span class="absolute bottom-3 left-3 rounded-full border border-white/40 bg-white/90 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">${esc(b.kategori)}</span>
+        <span class="absolute bottom-3 left-3 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-ink">${esc(b.kategori)}</span>
       </span>
       <span class="news-card__body flex flex-1 flex-col p-5">
         <span class="text-xs font-medium text-slate-500">${tanggal(b.tanggal)}</span>
@@ -52,7 +52,29 @@
     </a>`;
   }
 
-  window.BK = { SITE, esc, tanggal, cardBerita };
+  function skeletonCards(count = 3, featured = false) {
+    return Array.from({ length: count }, (_, index) => {
+      const big = featured && index === 0;
+      return `<div aria-hidden="true" class="news-card ${big ? 'news-card__featured lg:col-span-2' : ''} flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="news-card__media skeleton-block min-h-44 w-full"></div>
+        <div class="news-card__body flex flex-1 flex-col p-5">
+          <div class="skeleton-block h-3 w-28 rounded-full"></div>
+          <div class="skeleton-block mt-3 h-5 w-11/12 rounded-lg"></div>
+          <div class="skeleton-block mt-2 h-5 w-3/4 rounded-lg"></div>
+          <div class="skeleton-block mt-4 h-3.5 w-full rounded"></div>
+          <div class="skeleton-block mt-2 h-3.5 w-5/6 rounded"></div>
+          <div class="skeleton-block mt-auto pt-5 h-4 w-32 rounded"></div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function estimasiBaca(teks) {
+    const words = String(teks || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(1, Math.ceil(words / 190)) + ' menit baca';
+  }
+
+  window.BK = { SITE, esc, tanggal, cardBerita, skeletonCards, estimasiBaca };
 
   // ---- Header ----
   // Samakan daftar kategori ini dengan KATEGORI di server.js
@@ -116,8 +138,8 @@
     document.body.classList.add('public-site');
     const overlay = header.dataset.variant === 'overlay';
     header.className = overlay
-      ? 'glass-header glass-header--overlay fixed inset-x-0 top-0 z-30 text-white transition-all duration-300'
-      : 'glass-header sticky top-0 z-30 text-white transition-all duration-300';
+      ? 'solid-header solid-header--overlay fixed inset-x-0 top-0 z-30 text-white transition-all duration-300'
+      : 'solid-header sticky top-0 z-30 text-white transition-all duration-300';
 
     // Menu desktop: submenu meluncur turun saat disorot kursor atau difokus keyboard
     const desktop = MENU.map((m) => {
@@ -129,9 +151,9 @@
       if (!m.sub) return `<a href="${m.h}" class="nav-link${activeClass}"${current}${spy}${external}>${m.t}</a>`;
       return `<div class="group relative">
         <a href="${m.h}" class="nav-link inline-flex items-center gap-1.5"${spy}>${m.t}${chevron('group-hover:rotate-180 group-focus-within:rotate-180')}</a>
-        <div class="invisible absolute left-1/2 top-full z-40 w-72 -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-          <div class="overflow-hidden rounded-xl bg-white py-2 text-ink shadow-xl ring-1 ring-ink/10">
-            ${m.sub.map(([t, h]) => `<a href="${h}" class="block px-4 py-2.5 text-sm transition hover:bg-primary/15 hover:pl-5 hover:text-accent">${t}</a>`).join('')}
+        <div class="invisible absolute left-1/2 top-full z-40 w-72 -translate-x-1/2 pt-3 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white py-2 text-ink shadow-xl">
+            ${m.sub.map(([t, h]) => `<a href="${h}" class="block px-4 py-2.5 text-sm font-medium transition hover:bg-sky-50 hover:pl-5 hover:text-primary-dark">${t}</a>`).join('')}
           </div>
         </div>
       </div>`;
@@ -155,7 +177,7 @@
       <div id="header-bar" class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 transition-all duration-300 sm:px-6 sm:py-4">
         <a href="/" class="flex items-center gap-3">
           <!-- LOGO: jika kamu sudah memakai logo sendiri, tempel ulang markup logomu di sini -->
-          <span class="relative flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display font-bold text-ink">B<img src="/assets/img/logo.png" alt="" class="absolute inset-0 h-full w-full rounded-full bg-white object-contain" onerror="this.remove()"></span>
+          <span class="relative flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display font-bold text-ink">B<img data-header-logo src="/assets/img/logo.png" alt="" class="absolute inset-0 h-full w-full rounded-full bg-white object-contain"></span>
           <span class="leading-tight"><span data-site-brand class="block font-display text-lg font-bold">BAKESBANGPOL</span><span data-site-district class="block text-xs text-white/75">Kabupaten Ponorogo</span></span>
         </a>
         <nav class="hidden items-center gap-5 text-sm font-medium xl:flex 2xl:gap-7" aria-label="Menu utama">${desktop}</nav>
@@ -163,6 +185,7 @@
           <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
       </div>
+      ${overlay ? '' : '<div class="ponorogo-stripe" aria-hidden="true"></div>'}
       `;
 
     const btn = document.getElementById('menu-btn');
@@ -172,41 +195,41 @@
     backdrop.setAttribute('aria-label', 'Tutup menu');
     backdrop.setAttribute('aria-hidden', 'true');
     backdrop.inert = true;
-    backdrop.className = 'mobile-menu-backdrop fixed inset-0 z-70 hidden bg-ink/35 opacity-0 backdrop-blur-sm transition-opacity duration-300 xl:hidden';
+    backdrop.className = 'mobile-menu-backdrop fixed inset-0 z-70 hidden bg-ink/60 opacity-0 transition-opacity duration-300 xl:hidden';
 
     const panel = document.createElement('nav');
     panel.id = 'menu-panel';
     panel.setAttribute('aria-label', 'Menu seluler');
     panel.setAttribute('aria-hidden', 'true');
     panel.inert = true;
-    panel.className = 'mobile-menu-panel glass-panel fixed inset-y-0 left-0 z-80 flex w-[min(19rem,84vw)] -translate-x-full flex-col overflow-y-auto border-r border-white/15 px-4 py-5 text-white shadow-2xl transition-transform duration-300 xl:hidden';
+    panel.className = 'mobile-menu-panel solid-panel fixed inset-y-0 left-0 z-80 flex w-[min(19rem,84vw)] -translate-x-full flex-col overflow-y-auto border-r border-white/15 px-4 py-5 text-white shadow-2xl transition-transform duration-300 xl:hidden';
     panel.innerHTML = `
       <div class="mb-6 flex items-start justify-between gap-3">
         <a href="/" class="flex min-w-0 items-center gap-3" aria-label="Beranda Bakesbangpol Ponorogo">
-          <img src="/assets/img/logo.png" alt="" class="h-10 w-10 shrink-0 rounded-full bg-white/95 p-1 shadow-lg">
+          <img src="/assets/img/logo.png" alt="" class="h-10 w-10 shrink-0 rounded-full bg-white p-1 shadow-lg">
           <span class="min-w-0 leading-tight">
             <span data-site-brand class="block truncate text-[0.65rem] font-bold uppercase tracking-[0.16em] text-sky-200">BAKESBANGPOL</span>
             <span data-site-district class="mt-1 block font-display text-sm font-bold">Kabupaten Ponorogo</span>
           </span>
         </a>
-        <button id="menu-close" type="button" aria-label="Tutup menu" class="rounded-lg p-2 text-white/75 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <button id="menu-close" type="button" aria-label="Tutup menu" class="rounded-lg p-2 text-white/80 transition hover:bg-[#1a3f5c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
         </button>
       </div>
       <nav aria-label="Navigasi utama" class="mb-5 grid grid-cols-2 gap-2">
-        <a href="/" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+        <a href="/" class="flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-[#1a3f5c] px-3 py-2 text-sm font-semibold transition hover:bg-[#235073]">
           <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
           <span>Beranda</span>
         </a>
-        <a href="/#beranda-cari" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+        <a href="/#beranda-cari" class="flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-[#1a3f5c] px-3 py-2 text-sm font-semibold transition hover:bg-[#235073]">
           <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
           <span>Cari</span>
         </a>
-        <a href="/berita.html" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+        <a href="/berita.html" class="flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-[#1a3f5c] px-3 py-2 text-sm font-semibold transition hover:bg-[#235073]">
           <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v14H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M5 4v13a3 3 0 0 0 3 3M9 8h8M9 12h8M9 16h5"/></svg>
           <span>Berita</span>
         </a>
-        <a href="/#dokumentasi" class="flex min-h-12 items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold transition hover:bg-white/15">
+        <a href="/#dokumentasi" class="flex min-h-12 items-center gap-2 rounded-xl border border-white/15 bg-[#1a3f5c] px-3 py-2 text-sm font-semibold transition hover:bg-[#235073]">
           <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           <span>Dokumentasi</span>
         </a>
@@ -292,6 +315,74 @@
 
   }
 
+  function computeWibServiceStatus(serviceHoursText) {
+    const wib = new Date(Date.now() + 7 * 60 * 60 * 1000);
+    const day = wib.getUTCDay(); // 0=Minggu, 1=Senin ... 6=Sabtu
+    const mins = wib.getUTCHours() * 60 + wib.getUTCMinutes();
+    const hhmm = String(wib.getUTCHours()).padStart(2, '0') + ':' + String(wib.getUTCMinutes()).padStart(2, '0');
+    let open = false;
+    if (day >= 1 && day <= 5) {
+      const match = String(serviceHoursText || '').match(/(\d{1,2})[:.](\d{2})\s*[-–—s/d.]+\s*(\d{1,2})[:.](\d{2})/i);
+      if (match) {
+        const start = Number(match[1]) * 60 + Number(match[2]);
+        const end = Number(match[3]) * 60 + Number(match[4]);
+        open = mins >= start && mins < end;
+      } else {
+        const start = day === 5 ? 7 * 60 : 7 * 60 + 30;
+        const end = day === 5 ? 14 * 60 + 30 : 15 * 60 + 30;
+        open = mins >= start && mins < end;
+      }
+    }
+    return { open, hhmm };
+  }
+
+  function renderContactBand() {
+    const band = document.getElementById('site-contact-band');
+    if (!band) return;
+    const status = computeWibServiceStatus(SITE.jam);
+    const mapsQuery = encodeURIComponent(`${SITE.organizationName} ${SITE.alamat || SITE.district}`.trim());
+    const jamLabel = SITE.jam || 'Senin – Kamis 07:30–15:30 WIB · Jumat 07:00–14:30 WIB';
+    band.innerHTML = `
+      <div class="mx-auto max-w-7xl px-5 py-12 sm:px-6 sm:py-14">
+        <div class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <div class="flex flex-col gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p class="section-eyebrow">Hubungi &amp; kunjungi kami</p>
+              <h2 class="mt-1.5 font-display text-2xl font-bold text-ink sm:text-3xl">Kontak &amp; Informasi Layanan</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold ${status.open ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-300 bg-slate-100 text-slate-700'}">
+                <span class="h-2 w-2 rounded-full ${status.open ? 'bg-emerald-600' : 'bg-slate-500'}"></span>
+                ${status.open ? 'Jam Layanan Buka' : 'Di Luar Jam Layanan'} &middot; ${esc(status.hhmm)} WIB
+              </span>
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=${mapsQuery}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-primary-dark px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-accent">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                Buka di Google Maps
+              </a>
+            </div>
+          </div>
+          <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-primary-dark">Alamat Kantor</p>
+              <p class="mt-1.5 text-sm font-semibold leading-relaxed text-ink">${esc(SITE.alamat || 'Kabupaten Ponorogo, Jawa Timur')}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-primary-dark">Jam Layanan</p>
+              <p class="mt-1.5 text-sm font-semibold leading-relaxed text-ink">${esc(jamLabel)}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-primary-dark">Telepon</p>
+              <p class="mt-1.5 text-sm font-semibold leading-relaxed text-ink">${SITE.telepon ? `<a href="tel:${esc(SITE.telepon.replace(/[^+\d]/g, ''))}" class="hover:text-primary-dark hover:underline">${esc(SITE.telepon)}</a>` : '<span class="font-normal text-slate-500">Melalui sekretariat kantor</span>'}</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+              <p class="text-xs font-bold uppercase tracking-wider text-primary-dark">Email Resmi</p>
+              <p class="mt-1.5 break-all text-sm font-semibold leading-relaxed text-ink">${SITE.email ? `<a href="mailto:${esc(SITE.email)}" class="hover:text-primary-dark hover:underline">${esc(SITE.email)}</a>` : '<span class="font-normal text-slate-500">Lihat kanal Pemkab Ponorogo</span>'}</p>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
   // ---- Footer ----
   const footer = document.getElementById('site-footer');
   if (footer) {
@@ -301,9 +392,9 @@
       SITE.email && ['Email', SITE.email],
       SITE.jam && ['Jam layanan', SITE.jam]
     ].filter(Boolean);
-    footer.id = 'kontak';
     footer.className = 'bg-ink text-white';
     footer.innerHTML = `
+      <div class="ponorogo-stripe" aria-hidden="true"></div>
       <div class="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-3">
         <div>
           <p data-site-organization class="font-display text-xl font-bold">Badan Kesatuan Bangsa dan Politik</p>
@@ -337,15 +428,26 @@
       <div class="border-t border-white/10 py-5 text-center text-sm text-white/60">
         &copy; ${new Date().getFullYear()} Bakesbangpol Kabupaten Ponorogo
       </div>`;
+    const contactBand = document.createElement('section');
+    contactBand.id = 'kontak';
+    contactBand.setAttribute('aria-label', 'Kontak dan informasi layanan');
+    contactBand.className = 'border-t border-slate-200 bg-cream';
+    const bandInner = document.createElement('div');
+    bandInner.id = 'site-contact-band';
+    contactBand.appendChild(bandInner);
+    footer.parentNode.insertBefore(contactBand, footer);
+    renderContactBand();
+
     const socialBar = document.createElement('div');
-    socialBar.className = 'border-y border-slate-200 bg-slate-100 px-4 py-2.5 text-ink';
+    socialBar.className = 'border-t border-slate-200 bg-slate-100 px-4 py-3 text-ink';
     socialBar.innerHTML = `
-      <nav class="mx-auto flex max-w-7xl items-center justify-center gap-5" aria-label="Media sosial resmi Bakesbangpol Kabupaten Ponorogo">
-        <a href="https://www.instagram.com/bakesbangpol_ponorogo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram Bakesbangpol Kabupaten Ponorogo (buka di tab baru)" class="inline-flex items-center gap-1.5 rounded px-1.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark">
+      <nav class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-5" aria-label="Media sosial resmi Bakesbangpol Kabupaten Ponorogo">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Kanal Resmi:</span>
+        <a href="https://www.instagram.com/bakesbangpol_ponorogo/" target="_blank" rel="noopener noreferrer" aria-label="Instagram Bakesbangpol Kabupaten Ponorogo (buka di tab baru)" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-sky-300 hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".75" fill="currentColor" stroke="none"/></svg>
           <span>Instagram</span>
         </a>
-        <a href="https://www.tiktok.com/@bakesbangpol_ponorogo" target="_blank" rel="noopener noreferrer" aria-label="TikTok Bakesbangpol Kabupaten Ponorogo (buka di tab baru)" class="inline-flex items-center gap-1.5 rounded px-1.5 py-1 text-xs font-semibold text-slate-600 transition hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark">
+        <a href="https://www.tiktok.com/@bakesbangpol_ponorogo" target="_blank" rel="noopener noreferrer" aria-label="TikTok Bakesbangpol Kabupaten Ponorogo (buka di tab baru)" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition hover:border-sky-300 hover:text-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-dark">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v10.5a4.5 4.5 0 1 1-4-4.47"/><path d="M14 4c.5 3 2.5 5 5 5"/></svg>
           <span>TikTok</span>
         </a>
@@ -357,10 +459,10 @@
   const widget = document.createElement('div');
   widget.innerHTML = `
     <div id="aksesibilitas-widget" class="fixed bottom-4 left-4 z-60">
-      <button id="aksesibilitas-toggle" type="button" aria-label="Buka pengaturan aksesibilitas" aria-expanded="false" aria-controls="aksesibilitas-panel" class="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-white shadow-xl ring-2 ring-white transition hover:scale-105 hover:bg-primary-dark focus-visible:outline">
-        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7" r="1"/><path d="M12 10v7m-4-7 4 2 4-2m-7 9 3-4 3 4"/></svg>
+      <button id="aksesibilitas-toggle" type="button" aria-label="Buka pengaturan aksesibilitas" aria-expanded="false" aria-controls="aksesibilitas-panel" class="flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-xl ring-2 ring-white transition hover:scale-105 hover:bg-primary-dark focus-visible:outline">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7" r="1"/><path d="M12 10v7m-4-7 4 2 4-2m-7 9 3-4 3 4"/></svg>
       </button>
-      <section id="aksesibilitas-panel" aria-label="Pengaturan aksesibilitas" class="absolute bottom-16 left-0 hidden w-72 rounded-2xl bg-white p-4 text-ink shadow-2xl ring-1 ring-ink/15">
+      <section id="aksesibilitas-panel" aria-label="Pengaturan aksesibilitas" class="absolute bottom-14 left-0 hidden w-72 rounded-2xl border border-slate-200 bg-white p-4 text-ink shadow-2xl">
         <div class="flex items-center justify-between">
           <h2 class="font-display text-lg font-bold">Aksesibilitas</h2>
           <button type="button" data-akses-close aria-label="Tutup pengaturan aksesibilitas" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-cream">Tutup</button>
@@ -380,10 +482,10 @@
       </section>
     </div>
     <div id="faq-widget" class="fixed bottom-4 right-4 z-60">
-      <button id="faq-toggle" type="button" aria-label="Buka FAQ" aria-expanded="false" aria-controls="faq-panel" class="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-ink shadow-xl ring-2 ring-white transition hover:scale-105 hover:bg-accent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
-        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.7 1.2c-.8 1.2-2.3 1.3-2.3 3"/><path d="M12 17h.01"/></svg>
+      <button id="faq-toggle" type="button" aria-label="Buka FAQ" aria-expanded="false" aria-controls="faq-panel" class="flex h-12 w-12 items-center justify-center rounded-full bg-primary-dark text-white shadow-xl ring-2 ring-white transition hover:scale-105 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.7 1.2c-.8 1.2-2.3 1.3-2.3 3"/><path d="M12 17h.01"/></svg>
       </button>
-      <section id="faq-panel" aria-label="Pertanyaan yang sering diajukan" class="absolute bottom-16 right-0 hidden w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white text-ink shadow-2xl ring-1 ring-ink/15">
+      <section id="faq-panel" aria-label="Pertanyaan yang sering diajukan" class="absolute bottom-14 right-0 hidden w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-ink shadow-2xl">
         <div class="flex items-center justify-between bg-ink px-4 py-3 text-white">
           <div><h2 class="font-display font-bold">Pertanyaan umum</h2><p class="text-xs text-white/75">Informasi Bakesbangpol Ponorogo</p></div>
           <button id="faq-close" type="button" aria-label="Tutup FAQ" class="rounded-lg px-2 py-1 text-white/80 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Tutup</button>
@@ -459,6 +561,7 @@
           `<div><dt class="inline font-semibold text-primary">${esc(label)}:</dt> <dd class="inline">${esc(value)}</dd></div>`
         ).join('');
       }
+      renderContactBand();
 
       if (mainContent && SITE.announcementEnabled && SITE.announcement) {
         let banner = document.getElementById('site-announcement');

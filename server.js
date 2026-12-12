@@ -4,6 +4,10 @@ const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const {
+  DUMMY_PASSWORD_HASH, generateEmailOtp, hashOtpCode, isMailConfigured, maskEmail,
+  sendLoginOtpEmail, verifyOtpHash, verifyPassword
+} = require('./lib/admin-auth');
 
 // --- Baca file .env sederhana (tanpa library tambahan) ---
 const envPath = path.join(__dirname, '.env');
@@ -15,13 +19,20 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_MS = 8 * 60 * 60 * 1000; // 8 jam
+const LOGIN_MAX_FAILURES = 5;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+const OTP_TTL_MS = 5 * 60 * 1000;
+const OTP_MAX_ATTEMPTS = 5;
+const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
+const OTP_MAX_PER_WINDOW = 5;
+const DELETED_COMMENT_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const UPLOAD_DIR = path.join(PUBLIC_DIR, 'uploads');
 const MAX_GALERI = 10;
 const MAX_DOKUMENTASI_PHOTOS = 10;
+const COMMENT_IP_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const { pool, readState, updateState, verifyState } = require('./lib/storage');
 const DEFAULT_SITE_SETTINGS = Object.freeze({
   brandName: 'BAKESBANGPOL',
@@ -36,15 +47,18 @@ const DEFAULT_SITE_SETTINGS = Object.freeze({
 });
 
 if (IS_PRODUCTION) {
-  if (ADMIN_PASSWORD.length < 16 || ADMIN_PASSWORD.startsWith('ganti_dengan_')) {
-    throw new Error('Production requires ADMIN_PASSWORD with at least 16 characters.');
-  }
   if (process.env.COOKIE_SECURE !== 'true') {
     throw new Error('Production requires COOKIE_SECURE=true behind HTTPS.');
   }
+  if (!/^https:\/\/[^\s/]+/i.test(process.env.SITE_URL || '')) {
+    throw new Error('Production requires SITE_URL berupa alamat https:// publik.');
+  }
+  if (!isMailConfigured()) {
+    throw new Error('Production requires GMAIL_USER dan GMAIL_APP_PASSWORD untuk OTP login admin.');
+  }
 }
-if (!ADMIN_PASSWORD) {
-  console.warn('[PERINGATAN] ADMIN_PASSWORD belum diatur. Login admin dinonaktifkan.');
+if (!isMailConfigured()) {
+  console.warn('[PERINGATAN] GMAIL_USER / GMAIL_APP_PASSWORD belum diatur. Login admin (OTP email) tidak dapat digunakan.');
 }
 
 const KATEGORI = [
@@ -176,7 +190,7 @@ function isPublishedComment(data, item) {
 
 // --- Sesi & login ---
 const sessions = new Map();
-const attempts = new Map();
+const SESSION_IDLE_MS = 30 * 60 * 1000;
 
 function getCookie(req, name) {
   for (const part of (req.headers.cookie || '').split(';')) {
@@ -186,24 +200,36 @@ function getCookie(req, name) {
   }
   return null;
 }
-function isAdmin(req) {
+function getAdminSession(req) {
   const token = getCookie(req, 'sid');
-  const exp = token && sessions.get(token);
-  if (!exp) return false;
-  if (exp < Date.now()) { sessions.delete(token); return false; }
-  return true;
+  const session = token && sessions.get(token);
+  if (!session) return null;
+  const now = Date.now();
+  if (session.expiresAt <= now || session.lastActivityAt + SESSION_IDLE_MS <= now) {
+    sessions.delete(token);
+    return null;
+  }
+  session.lastActivityAt = now;
+  return session;
 }
 function requireAdmin(req, res, next) {
-  if (isAdmin(req)) {
-    req.adminAuthenticated = true;
-    return next();
+  const session = getAdminSession(req);
+  if (!session) {
+    return res.status(401).json({ error: 'Sesi berakhir. Silakan masuk lagi.' });
   }
-  res.status(401).json({ error: 'Sesi berakhir. Silakan masuk lagi.' });
-}
-function safeEqual(a, b) {
-  const ha = crypto.createHash('sha256').update(a).digest();
-  const hb = crypto.createHash('sha256').update(b).digest();
-  return crypto.timingSafeEqual(ha, hb);
+  pool.query('SELECT is_active, auth_version FROM admin_users WHERE id = ? LIMIT 1', [session.userId])
+    .then(([rows]) => {
+      if (!rows.length || !rows[0].is_active || Number(rows[0].auth_version) !== session.authVersion) {
+        const token = getCookie(req, 'sid');
+        sessions.delete(token);
+        res.setHeader('Set-Cookie', cookie('', 0));
+        return res.status(401).json({ error: 'Akun admin tidak aktif. Silakan hubungi pengelola.' });
+      }
+      req.adminAuthenticated = true;
+      req.adminUser = { id: session.userId, username: session.username };
+      next();
+    })
+    .catch(next);
 }
 function cookie(value, maxAgeSec) {
   let c = `sid=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAgeSec}`;
@@ -399,12 +425,19 @@ if (process.env.TRUST_PROXY_HOPS) {
   app.set('trust proxy', trustProxyHops);
 }
 app.use((req, res, next) => {
-  res.set({
+  const headers = {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
-    'Referrer-Policy': 'strict-origin-when-cross-origin'
-  });
-  if (req.path === '/api/login' || req.path === '/api/logout' || req.path.startsWith('/api/admin/')) {
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+  };
+  if (process.env.COOKIE_SECURE === 'true') {
+    headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
+  }
+  res.set(headers);
+  if (req.path === '/api/login' || req.path.startsWith('/api/login/') || req.path === '/api/logout' || req.path.startsWith('/api/admin/')) {
     res.set({
       'Cache-Control': 'no-store',
       Pragma: 'no-cache',
@@ -413,7 +446,58 @@ app.use((req, res, next) => {
   }
   next();
 });
-app.use(express.json({ limit: '10kb' }));
+// Perlindungan CSRF: permintaan yang mengubah data harus berasal dari origin yang sama.
+app.use('/api', (req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
+  const origin = req.get('Origin');
+  if (origin) {
+    let originHost = '';
+    try { originHost = new URL(origin).host; } catch { /* asal tidak valid */ }
+    if (!originHost || originHost !== req.get('host')) {
+      return res.status(403).json({ error: 'Asal permintaan tidak diizinkan.' });
+    }
+  } else {
+    const site = req.get('Sec-Fetch-Site');
+    if (site && !['same-origin', 'none'].includes(site)) {
+      return res.status(403).json({ error: 'Asal permintaan tidak diizinkan.' });
+    }
+  }
+  next();
+});
+app.use(express.json({
+  limit: '10kb'
+}));
+const cspReportLimits = new Map();
+app.post('/api/csp-report', (req, res) => {
+  const now = Date.now();
+  const ip = req.ip;
+  if (cspReportLimits.size > 10000) {
+    for (const [key, value] of cspReportLimits) {
+      if (value.resetAt <= now) cspReportLimits.delete(key);
+    }
+  }
+  let limit = cspReportLimits.get(ip);
+  if (!limit || limit.resetAt <= now) {
+    limit = { count: 0, resetAt: now + 60 * 1000 };
+    cspReportLimits.set(ip, limit);
+  }
+  if (limit.count >= 30) return res.status(204).end();
+  limit.count++;
+  const report = req.body && (req.body['csp-report'] || req.body);
+  const record = Array.isArray(report) ? report[0] : report;
+  const body = record && record.body ? record.body : record;
+  if (body && typeof body === 'object') {
+    const event = {
+      documentUri: auditText(body['document-uri'] || body.documentURL || body.documentUri),
+      violatedDirective: auditText(body['violated-directive'] || body.effectiveDirective),
+      blockedUri: auditText(body['blocked-uri'] || body.blockedURL),
+      sourceFile: auditText(body['source-file'] || body.sourceFile),
+      lineNumber: Number(body['line-number'] || body.lineNumber || 0) || 0
+    };
+    console.warn(`[CSP Report] ${JSON.stringify(event)}`);
+  }
+  res.status(204).end();
+});
 
 function auditText(value) {
   return typeof value === 'string'
@@ -446,9 +530,11 @@ function adminActivityForRequest(req, statusCode) {
   let action = '';
   let detail = '';
 
-  if (requestPath === '/api/login') {
-    action = 'Login admin';
-    detail = failed ? `Login gagal (HTTP ${statusCode})` : 'Login berhasil';
+  if (requestPath === '/api/login/request' || requestPath === '/api/login/verify') {
+    action = requestPath === '/api/login/request' ? 'Permintaan OTP login' : 'Login admin';
+    detail = failed
+      ? `${requestPath === '/api/login/request' ? 'Permintaan OTP' : 'Verifikasi OTP'} gagal (HTTP ${statusCode})`
+      : (requestPath === '/api/login/request' ? 'OTP dikirim ke email terdaftar' : 'Login berhasil');
   } else if (requestPath === '/api/logout') {
     action = 'Logout admin';
     detail = 'Sesi admin ditutup';
@@ -547,9 +633,11 @@ function csvCell(value) {
   return `"${safeText.replace(/"/g, '""')}"`;
 }
 app.use((req, res, next) => {
-  req.auditWasAdmin = req.path === '/api/logout' && isAdmin(req);
+  const logoutSession = req.path === '/api/logout' ? getAdminSession(req) : null;
+  req.auditWasAdmin = Boolean(logoutSession);
+  if (logoutSession) req.adminUser = { id: logoutSession.userId, username: logoutSession.username };
   res.once('finish', () => {
-    const loginRequest = req.path === '/api/login' && req.method === 'POST';
+    const loginRequest = (req.path === '/api/login/request' || req.path === '/api/login/verify') && req.method === 'POST';
     const logoutRequest = req.path === '/api/logout' && req.method === 'POST' && req.auditWasAdmin;
     const adminMutation = req.adminAuthenticated &&
       ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method);
@@ -564,43 +652,168 @@ app.use((req, res, next) => {
 
     const entry = adminActivityForRequest(req, res.statusCode);
     if (!entry) return;
-    recordAdminActivity(entry.action, entry.detail, entry.outcome)
+    const actor = req.adminUser?.username || (req.path.startsWith('/api/login/') ? (req.loginUsername || 'Tidak terautentikasi') : 'Admin');
+    recordAdminActivity(entry.action, entry.detail, entry.outcome, actor)
       .catch((error) => console.error(`[Admin activity] Gagal mencatat aktivitas: ${error.message}`));
   });
   next();
 });
 
-// Auth
-app.post('/api/login', (req, res) => {
-  if (!ADMIN_PASSWORD) {
-    return res.status(503).json({ error: 'Login admin belum dikonfigurasi oleh pengelola.' });
+// Auth: login dua langkah (password, lalu OTP sekali pakai yang dikirim ke email terdaftar)
+const loginIpLimits = new Map();
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function registerAccountFailure(userId) {
+  await pool.query(
+    'UPDATE admin_users SET failed_login_count = failed_login_count + 1 WHERE id = ?',
+    [userId]
+  );
+  const [rows] = await pool.query('SELECT failed_login_count FROM admin_users WHERE id = ? LIMIT 1', [userId]);
+  if (rows.length && Number(rows[0].failed_login_count) >= LOGIN_MAX_FAILURES) {
+    await pool.query(
+      'UPDATE admin_users SET locked_until = ?, failed_login_count = 0 WHERE id = ?',
+      [new Date(Date.now() + LOGIN_LOCKOUT_MS), userId]
+    );
+    return true;
   }
-  const now = Date.now();
-  const ip = req.ip;
-  if (attempts.size > 10000) {
-    for (const [key, value] of attempts) {
-      if (value.reset <= now) attempts.delete(key);
+  return false;
+}
+function lockedMessage(lockedUntil) {
+  const minutes = Math.max(1, Math.ceil((new Date(lockedUntil).getTime() - Date.now()) / 60000));
+  return `Akun dikunci sementara karena terlalu banyak percobaan gagal. Coba lagi dalam ${minutes} menit.`;
+}
+function loginIpAllowed(req, res) {
+  if (consumeLimit(loginIpLimits, req.ip, 20, LOGIN_LOCKOUT_MS)) return true;
+  res.status(429).json({ error: 'Terlalu banyak percobaan login dari alamat ini. Coba lagi beberapa menit lagi.' });
+  return false;
+}
+
+app.post('/api/login/request', asyncRoute(async (req, res) => {
+  if (!isMailConfigured()) {
+    return res.status(503).json({ error: 'Login admin belum dikonfigurasi oleh pengelola (pengiriman OTP email belum aktif).' });
+  }
+  if (!loginIpAllowed(req, res)) return;
+  const username = String((req.body && req.body.username) || '').trim();
+  const password = String((req.body && req.body.password) || '');
+  req.loginUsername = /^[A-Za-z0-9._-]{3,32}$/.test(username) ? username : '';
+  const [rows] = await pool.query(
+    'SELECT id, username, email, password_hash, is_active, locked_until FROM admin_users WHERE username = ? LIMIT 1',
+    [req.loginUsername]
+  );
+  const account = rows[0];
+  if (account && account.locked_until && new Date(account.locked_until).getTime() > Date.now()) {
+    return res.status(429).json({ error: lockedMessage(account.locked_until) });
+  }
+  const passwordValid = await verifyPassword(
+    password.slice(0, 256),
+    account ? account.password_hash : DUMMY_PASSWORD_HASH
+  );
+  if (!account || !account.is_active || !account.email || !passwordValid || password.length > 256) {
+    if (account) {
+      const locked = await registerAccountFailure(account.id);
+      if (locked) return res.status(429).json({ error: 'Terlalu banyak percobaan gagal. Akun dikunci selama 15 menit.' });
     }
+    return res.status(401).json({ error: 'Username atau password salah.' });
   }
-  let a = attempts.get(ip);
-  if (!a || a.reset < now) { a = { count: 0, reset: now + 15 * 60 * 1000 }; attempts.set(ip, a); }
-  if (a.count >= 5) return res.status(429).json({ error: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' });
-  const pw = String((req.body && req.body.password) || '');
-  if (!safeEqual(pw, ADMIN_PASSWORD)) {
-    a.count++;
-    return res.status(401).json({ error: 'Password salah.' });
+
+  const [recent] = await pool.query(
+    'SELECT created_at FROM admin_otp_challenges WHERE user_id = ? AND created_at > ? ORDER BY created_at DESC',
+    [account.id, new Date(Date.now() - LOGIN_LOCKOUT_MS)]
+  );
+  if (recent.length >= OTP_MAX_PER_WINDOW) {
+    return res.status(429).json({ error: 'Permintaan kode OTP terlalu sering. Coba lagi dalam beberapa menit.' });
   }
-  attempts.delete(ip);
+  if (recent.length && Date.now() - new Date(recent[0].created_at).getTime() < OTP_RESEND_COOLDOWN_MS) {
+    return res.status(429).json({ error: 'Kode OTP baru saja dikirim. Tunggu 1 menit sebelum meminta ulang.' });
+  }
+
+  const challengeId = crypto.randomUUID();
+  const code = generateEmailOtp();
+  await pool.query('UPDATE admin_otp_challenges SET consumed_at = ? WHERE user_id = ? AND consumed_at IS NULL', [new Date(), account.id]);
+  await pool.query(
+    'INSERT INTO admin_otp_challenges (id, user_id, otp_hash, expires_at) VALUES (?, ?, ?, ?)',
+    [challengeId, account.id, hashOtpCode(challengeId, code), new Date(Date.now() + OTP_TTL_MS)]
+  );
+  try {
+    await sendLoginOtpEmail({
+      to: account.email,
+      username: account.username,
+      code,
+      expiresMinutes: Math.round(OTP_TTL_MS / 60000)
+    });
+  } catch (error) {
+    console.error(`[OTP] Gagal mengirim email: ${error.message}`);
+    await pool.query('DELETE FROM admin_otp_challenges WHERE id = ?', [challengeId]);
+    return res.status(502).json({ error: 'Kode OTP gagal dikirim ke email. Periksa konfigurasi Gmail atau coba lagi nanti.' });
+  }
+  res.json({
+    ok: true,
+    challengeId,
+    emailHint: maskEmail(account.email),
+    expiresInSeconds: Math.round(OTP_TTL_MS / 1000)
+  });
+}));
+
+app.post('/api/login/verify', asyncRoute(async (req, res) => {
+  if (!loginIpAllowed(req, res)) return;
+  const challengeId = String((req.body && req.body.challengeId) || '');
+  const code = String((req.body && req.body.code) || '').trim();
+  if (!UUID_PATTERN.test(challengeId) || !/^\d{6}$/.test(code)) {
+    return res.status(400).json({ error: 'Masukkan kode OTP 6 digit yang valid.' });
+  }
+  const [rows] = await pool.query(
+    `SELECT c.id, c.user_id, c.otp_hash, c.attempts, c.expires_at, c.consumed_at,
+            u.username, u.is_active, u.auth_version, u.locked_until
+     FROM admin_otp_challenges AS c
+     JOIN admin_users AS u ON u.id = c.user_id
+     WHERE c.id = ? LIMIT 1`,
+    [challengeId]
+  );
+  const challenge = rows[0];
+  const now = Date.now();
+  if (!challenge || challenge.consumed_at || new Date(challenge.expires_at).getTime() <= now ||
+      Number(challenge.attempts) >= OTP_MAX_ATTEMPTS || !challenge.is_active) {
+    return res.status(400).json({ error: 'Kode OTP tidak berlaku atau sudah kedaluwarsa. Silakan minta kode baru.' });
+  }
+  req.loginUsername = challenge.username;
+  if (challenge.locked_until && new Date(challenge.locked_until).getTime() > now) {
+    return res.status(429).json({ error: lockedMessage(challenge.locked_until) });
+  }
+  if (!verifyOtpHash(challenge.id, code, challenge.otp_hash)) {
+    await pool.query('UPDATE admin_otp_challenges SET attempts = attempts + 1 WHERE id = ?', [challenge.id]);
+    const locked = await registerAccountFailure(challenge.user_id);
+    if (locked) {
+      await pool.query('UPDATE admin_otp_challenges SET consumed_at = ? WHERE user_id = ? AND consumed_at IS NULL', [new Date(), challenge.user_id]);
+      return res.status(429).json({ error: 'Terlalu banyak percobaan gagal. Akun dikunci selama 15 menit.' });
+    }
+    return res.status(401).json({ error: 'Kode OTP salah.' });
+  }
+  const [consumed] = await pool.query(
+    'UPDATE admin_otp_challenges SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL',
+    [new Date(), challenge.id]
+  );
+  if (!consumed.affectedRows) {
+    return res.status(400).json({ error: 'Kode OTP sudah digunakan. Silakan minta kode baru.' });
+  }
+  await pool.query('UPDATE admin_users SET failed_login_count = 0, locked_until = NULL WHERE id = ?', [challenge.user_id]);
   if (sessions.size > 1000) {
-    for (const [session, expiresAt] of sessions) {
-      if (expiresAt <= now) sessions.delete(session);
+    for (const [session, value] of sessions) {
+      if (value.expiresAt <= now || value.lastActivityAt + SESSION_IDLE_MS <= now) sessions.delete(session);
     }
   }
   const token = crypto.randomBytes(32).toString('hex');
-  sessions.set(token, now + SESSION_MS);
+  sessions.set(token, {
+    userId: challenge.user_id,
+    username: challenge.username,
+    authVersion: Number(challenge.auth_version),
+    expiresAt: now + SESSION_MS,
+    lastActivityAt: now
+  });
+  req.adminUser = { id: challenge.user_id, username: challenge.username };
   res.setHeader('Set-Cookie', cookie(token, SESSION_MS / 1000));
   res.json({ ok: true });
-});
+}));
+app.post('/api/login', (req, res) => res.status(410).json({ error: 'Gunakan alur login terbaru (password lalu kode OTP email).' }));
 app.post('/api/logout', (req, res) => {
   const token = getCookie(req, 'sid');
   if (token) sessions.delete(token);
@@ -968,9 +1181,11 @@ app.post('/api/berita/:id/komentar', asyncRoute(async (req, res) => {
   if (isi.length < 2 || isi.length > 1000) {
     return res.status(400).json({ error: 'Komentar harus terdiri dari 2 sampai 1.000 karakter.' });
   }
+  const submittedAt = new Date().toISOString();
   const item = {
     id: crypto.randomBytes(12).toString('hex'), beritaId: newsId,
-    parentId: parentId || null, nama, isi, status: 'pending', createdAt: new Date().toISOString()
+    parentId: parentId || null, nama, isi, status: 'pending',
+    createdAt: submittedAt, ipAddress: req.ip, ipCapturedAt: submittedAt
   };
   await updateState(['berita', 'komentar'], (state) => {
     if (!state.berita.some((news) => news.id === newsId)) {
@@ -1077,9 +1292,11 @@ app.get('/api/admin/komentar', requireAdmin, asyncRoute(async (req, res) => {
   data.reports.filter((report) => report.status === 'baru').forEach((report) => {
     reportsByComment.set(report.commentId, (reportsByComment.get(report.commentId) || 0) + 1);
   });
+  const ipCutoff = Date.now() - COMMENT_IP_RETENTION_MS;
   const items = data.comments.filter((item) => !item.deletedAt).map((item) => ({
     id: item.id, beritaId: item.beritaId, judulBerita: news.get(item.beritaId) || 'Berita dihapus',
     parentId: item.parentId, nama: item.nama, isi: item.isi, createdAt: item.createdAt,
+    ipAddress: item.ipAddress && Date.parse(item.ipCapturedAt || '') > ipCutoff ? item.ipAddress : '',
     status: item.status || 'approved',
     laporanBaru: reportsByComment.get(item.id) || 0
   })).filter((item) => status === 'all' || item.status === status)
@@ -1333,13 +1550,24 @@ app.delete('/api/admin/dokumentasi/:id', requireAdmin, asyncRoute(async (req, re
   res.json({ ok: true });
 }));
 
+// Readiness probe: exposes only availability, never connection details.
+app.get('/healthz', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
+});
+
 app.use('/api', (req, res) => res.status(404).json({ error: 'Tidak ditemukan.' }));
 
 function getSiteUrl(req) {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '');
-  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
-  const host = req.get('host') || `localhost:${PORT}`;
-  return `${proto}://${host}`;
+  const host = String(req.get('host') || '');
+  const safeHost = /^[a-z0-9.-]+(:\d{1,5})?$/i.test(host) ? host : `localhost:${PORT}`;
+  return `${req.protocol === 'https' ? 'https' : 'http'}://${safeHost}`;
 }
 
 function escapeHtml(unsafe) {
@@ -1361,8 +1589,6 @@ app.get('/robots.txt', (req, res) => {
   res.send(
 `User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /admin
 Disallow: /api/
 Disallow: /api
 
@@ -1518,29 +1744,38 @@ app.get(['/berita-detail.html', '/berita-detail', '/berita/:id'], asyncRoute(asy
   <meta name="twitter:image" content="${imageUrl}" />
 
   <!-- Schema.org JSON-LD -->
-  <script type="application/ld+json">${schemaJson}</script>
+  <script type="application/ld+json">${schemaJson.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')}</script>
 `;
 
   // Server-rendered initial content for search bots
   const paragraf = escapeHtml(b.isi).split(/\r?\n{2,}/)
     .map((p) => `<p class="mb-5">${p.replace(/\r?\n/g, '<br>')}</p>`).join('');
+  const wordCount = String(b.isi || '').trim().split(/\s+/).filter(Boolean).length;
+  const readTimeLabel = `${Math.max(1, Math.ceil(wordCount / 190))} menit baca`;
   const prerenderedArticle = `
     <article id="artikel" class="min-w-0 lg:col-span-2">
       <header class="mx-auto max-w-4xl">
-        <p class="inline-flex rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary-dark">${escapeHtml(b.kategori)}</p>
+        <nav aria-label="Breadcrumb" class="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500">
+          <a href="/" class="hover:text-primary-dark">Beranda</a>
+          <span aria-hidden="true">&rsaquo;</span>
+          <a href="/berita.html" class="hover:text-primary-dark">Berita</a>
+          <span aria-hidden="true">&rsaquo;</span>
+          <a href="/berita.html?kategori=${encodeURIComponent(b.kategori || '')}" class="text-primary-dark hover:underline">${escapeHtml(b.kategori)}</a>
+        </nav>
+        <p class="inline-flex rounded-full bg-sky-100 px-3 py-1 text-sm font-semibold text-primary-dark">${escapeHtml(b.kategori)}</p>
         <h1 class="mt-4 text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-4xl md:text-5xl">${escapeHtml(b.judul)}</h1>
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-5">
-          <p class="flex items-center gap-2 text-sm text-slate-500"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><time datetime="${escapeHtml(b.tanggal)}">${escapeHtml(b.tanggal)}</time></p>
-          <div><button id="bagikan-berita" type="button" class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-primary-dark ring-1 ring-ink/15 transition hover:bg-primary/15 hover:ring-primary/40"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.3"/></svg>Bagikan</button><span id="bagikan-status" class="ml-2 text-sm text-slate-500" role="status"></span></div>
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-5">
+          <p class="flex items-center gap-2 text-sm text-slate-500"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg><time datetime="${escapeHtml(b.tanggal)}">${escapeHtml(b.tanggal)}</time> <span aria-hidden="true">&middot;</span> <span>${readTimeLabel}</span></p>
+          <div><button id="bagikan-berita" type="button" class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-primary-dark transition hover:border-sky-300 hover:bg-sky-50"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4.3"/></svg>Bagikan / Salin</button><span id="bagikan-status" class="ml-2 text-xs font-semibold text-emerald-700" role="status"></span></div>
         </div>
       </header>
-      ${b.gambar ? `<img src="${escapeHtml(b.gambar)}" alt="${escapeHtml(b.judul)}" class="mt-7 max-h-[34rem] w-full rounded-2xl bg-ink/5 object-cover shadow-sm">` : ''}
+      ${b.gambar ? `<img src="${escapeHtml(b.gambar)}" alt="${escapeHtml(b.judul)}" class="mt-7 max-h-[34rem] w-full rounded-2xl border border-slate-200 bg-slate-100 object-cover shadow-sm">` : ''}
       <div class="mx-auto mt-8 max-w-3xl text-base leading-8 text-slate-700 sm:text-lg sm:leading-9">${paragraf}</div>
       ${(b.galeri && b.galeri.length) ? `
-        <section class="mx-auto mt-10 max-w-4xl">
-        <h2 class="text-xl font-bold text-ink">Galeri foto</h2>
+        <section class="mx-auto mt-10 max-w-4xl border-t border-slate-200 pt-8">
+        <h2 class="text-xl font-bold text-ink">Galeri foto kegiatan</h2>
         <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          ${b.galeri.map((src, i) => `<button type="button" data-src="${escapeHtml(src)}" class="overflow-hidden rounded-lg"><img src="${escapeHtml(src)}" alt="Foto ${i + 1} dari berita ${escapeHtml(b.judul)}" loading="lazy" class="h-36 w-full object-cover transition hover:scale-105"></button>`).join('')}
+          ${b.galeri.map((src, i) => `<button type="button" data-photo-index="${(b.gambar ? 1 : 0) + i}" class="overflow-hidden rounded-xl border border-slate-200"><img src="${escapeHtml(src)}" alt="Foto ${i + 1} dari berita ${escapeHtml(b.judul)}" loading="lazy" class="h-40 w-full object-cover transition hover:scale-105"></button>`).join('')}
         </div></section>` : ''}
     </article>
   `;
@@ -1556,7 +1791,15 @@ app.get(['/berita-detail.html', '/berita-detail', '/berita/:id'], asyncRoute(asy
   res.type('text/html; charset=utf-8');
   res.send(html);
 }));
-app.use(express.static(PUBLIC_DIR, { extensions: ['html'] }));
+app.use(express.static(PUBLIC_DIR, {
+  extensions: ['html'],
+  setHeaders: (res, filePath) => {
+    if (filePath.startsWith(UPLOAD_DIR)) {
+      res.set('Content-Security-Policy', "default-src 'none'; sandbox");
+      res.set('X-Content-Type-Options', 'nosniff');
+    }
+  }
+}));
 app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html')));
 app.use((error, req, res, next) => {
   console.error(`[HTTP ${req.method} ${req.path}] ${error.message}`);
@@ -1567,25 +1810,64 @@ app.use((error, req, res, next) => {
   });
 });
 
+async function purgeExpiredCommentIps() {
+  const cutoff = Date.now() - COMMENT_IP_RETENTION_MS;
+  const deletedCutoff = Date.now() - DELETED_COMMENT_RETENTION_MS;
+  await updateState(['komentar'], (state) => {
+    const data = state.komentar;
+    data.comments.forEach((comment) => {
+      const capturedAt = Date.parse(comment.ipCapturedAt || '');
+      if (comment.ipAddress && (!Number.isFinite(capturedAt) || capturedAt <= cutoff)) {
+        delete comment.ipAddress;
+        delete comment.ipCapturedAt;
+      }
+    });
+    const stale = new Set(data.comments.filter((comment) => {
+      const marker = Date.parse(comment.deletedAt || (comment.status === 'rejected' ? comment.reviewedAt : '') || '');
+      return Number.isFinite(marker) && marker <= deletedCutoff;
+    }).map((comment) => comment.id));
+    if (stale.size) {
+      data.comments = data.comments.filter((comment) => !stale.has(comment.id));
+      data.reactions = data.reactions.filter((reaction) => !stale.has(reaction.commentId));
+      data.reports = data.reports.filter((report) => !stale.has(report.commentId));
+    }
+  });
+}
+async function purgeExpiredOtpChallenges() {
+  await pool.query('DELETE FROM admin_otp_challenges WHERE expires_at < ?', [new Date(Date.now() - 24 * 60 * 60 * 1000)]);
+}
+
 async function start() {
   await verifyState();
   await Promise.all([
     pool.query('DELETE FROM traffic_page_views WHERE created_at < NOW() - INTERVAL 180 DAY'),
-    pool.query('DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL 180 DAY')
+    pool.query('DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL 180 DAY'),
+    purgeExpiredOtpChallenges(),
+    purgeExpiredCommentIps()
   ]);
   const trafficCleanupTimer = setInterval(() => {
     Promise.all([
       pool.query('DELETE FROM traffic_page_views WHERE created_at < NOW() - INTERVAL 180 DAY'),
-      pool.query('DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL 180 DAY')
+      pool.query('DELETE FROM admin_activity WHERE created_at < NOW() - INTERVAL 180 DAY'),
+      purgeExpiredOtpChallenges()
     ])
       .catch((error) => console.error(`[Traffic] Gagal membersihkan data kedaluwarsa: ${error.message}`));
   }, 24 * 60 * 60 * 1000);
   trafficCleanupTimer.unref();
+  const commentIpCleanupTimer = setInterval(() => {
+    purgeExpiredCommentIps()
+      .catch((error) => console.error(`[Komentar] Gagal menghapus IP kedaluwarsa: ${error.message}`));
+  }, 24 * 60 * 60 * 1000);
+  commentIpCleanupTimer.unref();
   app.listen(PORT, () => console.log(`Website listening on port ${PORT} (admin: /admin/)`));
 }
 
 start().catch((error) => {
-  console.error(`[Startup] ${error.message}`);
+  const nestedErrors = error && Array.isArray(error.errors)
+    ? error.errors.map((nested) => `${nested.code || nested.name || 'error'}: ${nested.message || String(nested)}`).join(' | ')
+    : '';
+  const diagnostic = nestedErrors || (error && (error.stack || error.message) ? (error.stack || error.message) : String(error));
+  console.error(`[Startup] ${diagnostic || 'Penyebab tidak diketahui.'}`);
   pool.end().catch((closeError) => {
     console.error(`[MySQL] Gagal menutup koneksi: ${closeError.message}`);
   }).finally(() => {
