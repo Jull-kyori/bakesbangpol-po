@@ -437,7 +437,8 @@ app.use((req, res, next) => {
     headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
   }
   res.set(headers);
-  if (req.path === '/api/login' || req.path.startsWith('/api/login/') || req.path === '/api/logout' || req.path.startsWith('/api/admin/')) {
+  if (req.path === '/api/login' || req.path.startsWith('/api/login/') || req.path === '/api/logout' ||
+      req.path.startsWith('/api/admin/') || req.path === '/admin' || req.path.startsWith('/admin/')) {
     res.set({
       'Cache-Control': 'no-store',
       Pragma: 'no-cache',
@@ -1591,6 +1592,8 @@ app.get('/robots.txt', (req, res) => {
 Allow: /
 Disallow: /api/
 Disallow: /api
+Disallow: /admin/
+Disallow: /admin
 
 Sitemap: ${siteUrl}/sitemap.xml
 `
@@ -1794,7 +1797,7 @@ app.get(['/berita-detail.html', '/berita-detail', '/berita/:id'], asyncRoute(asy
 app.use(express.static(PUBLIC_DIR, {
   extensions: ['html'],
   setHeaders: (res, filePath) => {
-    if (filePath.startsWith(UPLOAD_DIR)) {
+    if (filePath.startsWith(UPLOAD_DIR + path.sep)) {
       res.set('Content-Security-Policy', "default-src 'none'; sandbox");
       res.set('X-Content-Type-Options', 'nosniff');
     }

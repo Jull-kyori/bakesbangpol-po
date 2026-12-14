@@ -3,6 +3,8 @@ User-agent: *
 Allow: /
 Disallow: /api/
 Disallow: /api
+Disallow: /admin/
+Disallow: /admin
 
 # Lokasi XML Sitemap
 Sitemap: /sitemap.xml
